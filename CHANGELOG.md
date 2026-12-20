@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-20 @ 18:59
+
 ### Summary
 
 Architects can explore eight kinds of UML diagram offline. They can follow
