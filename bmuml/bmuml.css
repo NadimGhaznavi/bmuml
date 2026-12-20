@@ -3,7 +3,8 @@
   background:#111d30; color:#f0f5ff; font:15px system-ui,sans-serif; color-scheme:dark;
 }
 .bmu-bar {display:flex; gap:6px; align-items:center; padding:12px 14px; border-bottom:1px solid #304461; min-width:0}
-.bmu-title {margin-right:auto; overflow-wrap:anywhere; font-weight:600; font-size:16px}
+.bmu-title {margin-right:auto; overflow-wrap:anywhere; font-weight:600; font-size:16px;min-width:0}
+.bmu-bar .bmu-tool {flex-shrink:0}
 .bmu-tool {font:inherit; font-size:14px; min-width:32px; padding:5px 8px; color:inherit; border:1px solid #486080; border-radius:6px; background:#162641; cursor:pointer}
 .bmu-tool:hover {background:#164473}
 .bmu-stage {position:relative; overflow:hidden; touch-action:none; background:radial-gradient(#30446188 .75px,transparent 1px) 0 0/22px 22px}
@@ -17,3 +18,6 @@
 .bmu-stage:focus-visible .bmu-focus {display:block}
 .bmu-view :focus-visible {outline:2px solid #16d8ff; outline-offset:-2px}
 .bmu-access {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap}
+.bmu-member {fill:transparent}
+.bmu-selected .bmu-member {fill:#164473;stroke:#16d8ff}
+.bmu-stage .bmu-selected rect:not(.bmu-member),.bmu-stage .bmu-selected ellipse,.bmu-stage .bmu-selected circle,.bmu-stage .bmu-selected line {stroke-width:3}

@@ -33,6 +33,18 @@ a separate hit region. A click on bare L2 must remain distinguishable from
 a click on M4. Use original fixed symbol artwork, plain text nodes for all
 input strings and an instance-local index for caller IDs.
 
+## Views of a shared model
+
+[UC-002](../UC-002.md) uses the same engine and camera. Structural diagrams
+and activity flows have measured symbols with Cytoscape edges and arrowheads.
+The renderer groups related nodes into layers and reserves space for edge
+labels. The system frame encloses use cases and internal relationships.
+Classes have separately selectable attribute and operation rows.
+In a sequence view the engine positions the lifeline heads. SVG draws the
+lifelines and messages in time order, including replies and self-calls.
+Every selectable symbol, connector and annotation has a keyboard option
+and can carry a host model ID. See the [input formats](../../../README.md#diagram-descriptions).
+
 ## Acceptance
 
 The pin and license can be verified independently of the renderer.

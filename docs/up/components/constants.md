@@ -7,6 +7,10 @@ The [library](../../../bmuml/bmuml.js) keeps role identifiers separate
 from captions and number strings. The [browser checks](../../../tests/browser.js)
 change a message number and verify selection follows its ID.
 
+[UC-002](../UC-002.md) separates the caller's local occurrence ID from the
+optional model ID. The renderer groups the supported diagram types and
+relationship, activity and message kinds independently of displayed titles.
+
 The [release script](../../../scripts/new-release.sh) updates the library
 version and [BMUml metadata](../../../bmuml/constants/DBMUml.py) together.
 The [installer](../../../scripts/install.py) rejects disagreement before copying.

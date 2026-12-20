@@ -1,15 +1,16 @@
 # BMUml
 
-BMUml draws interactive analysis collaborations for BMForge. An architect
-can follow a use-case scenario, pick a numbered message and inspect its
-details in the host application. BMForge supplies the model and owns its
-trace links.
+BMUml is BMForge’s offline diagramming library. It draws eight kinds of
+UML diagram and lets an architect follow a selection to the underlying
+USDP record and back to each place it appears. BMForge owns the records,
+the relationships between them and the choice of views.
 
-Open [the demonstration](demo/index.html) directly from a local checkout.
-Switch between **Inspect result** and **Compare runs**. Select a symbol,
-link, message or note. The sequence list and selection panel live outside
-the diagram. Expand **Lifecycle and input checks** to operate a second
-diagram and try a rejected update.
+Open [the desktop demo](demo/index.html) directly from the checkout.
+Start with **Inspect result** and follow **Sequence** under **Appears in**.
+Select **Find result** to see which analysis operation, design operation
+and activity refer to that step. Choose **Test Result** in **Find a record**
+and compare the two occurrences in **Compare runs**. The demo uses an
+illustrative model. It makes no connection to a BMForge installation.
 
 ## Use in a browser
 
@@ -25,30 +26,79 @@ step, Python process or external request is needed to render diagrams.
 <script src="bmuml/vendor/cytoscape-3.34.3.min.js"></script>
 <script src="bmuml/bmuml.js"></script>
 <script>
-  const diagram = bmuml.render("#diagram", {
-    type: "collaboration",
-    title: "Inspect a test result",
-    participants: [
-      { id: "view", type: "boundary", name: "current", className: "Review" },
-      { id: "lookup", type: "control", className: "Evidence Lookup" }
-    ],
-    links: [{ id: "L2", source: "view", target: "lookup" }],
-    messages: [
-      { id: "M2", number: "1.1", link: "L2", from: "view", to: "lookup", label: "Find result" },
-      { id: "M4", number: "1.2", link: "L2", from: "lookup", to: "view", label: "Show outcome" }
+  const overview = {
+    type: "use-case",
+    subject: { id: "system", name: "Test evidence" },
+    actors: [{ id: "actor", modelId: "ACT-1", name: "Architect" }],
+    useCases: [{ id: "inspect", modelId: "UC-1", name: "Inspect result" }],
+    relationships: [
+      { id: "starts", type: "association", source: "actor", target: "inspect" }
     ]
-  });
-  const unsubscribe = diagram.on("select", item => console.log(item?.id));
-  diagram.select("M4");
+  };
+  const diagram = bmuml.render("#diagram", overview);
+  const unsubscribe = diagram.on("select", item => console.log(item?.id, item?.modelId));
+  diagram.selectModel("UC-1");
 </script>
 ```
 
-### Input and identity
+### Model navigation
+
+Use a unique nonempty string `id` for every selectable occurrence in a view,
+including edges, messages, class members, notes and the system boundary.
+Use an optional nonempty string `modelId` to refer to a host record. Several
+occurrences can share it. Qualify keys by project and kind if the host
+reuses identifiers. BMUml compares keys exactly and treats labels as plain text.
+
+`bmuml.references(view)` validates the description and returns a detached
+array of `{id, type, modelId}` entries for mapped items in keyboard order.
+The host can index unopened views without creating a renderer. Rebuild
+that index when the host changes its descriptions. The [demo host](demo/demo.js)
+keeps each reference with its source view and offers one button per occurrence.
+
+```js
+// The host supplies the views, resolves records and lets the user choose a match.
+function destinations(views, modelId) {
+  return views.flatMap(view => bmuml.references(view)
+    .filter(ref => ref.modelId === modelId)
+    .map(ref => ({ view, id: ref.id })));
+}
+function openOccurrence({ view, id }) {
+  diagram.update(view);
+  diagram.select(id);
+}
+```
+
+### Diagram descriptions
 
 Pass a connected, empty HTML element with a positive width and height or
-a selector matching exactly one such element. Each view requires a type
-of `collaboration`, a nonempty participants array and arrays of links and
-messages. The title and notes are optional. See the [two complete examples](demo/scenarios.js).
+a selector matching exactly one such element. Every view takes a `type`
+and an optional `title`. The [complete examples](demo/scenarios.js) use
+the following supported subsets of UML.
+
+| Type | Contents | Connections |
+| --- | --- | --- |
+| `use-case` | Named `actors`, `useCases` and optional named `subject` | `relationships` with `association` between role and goal, `include` or `extend` between goals, or `generalization` between two roles or two goals |
+| `analysis-class` | Named `classes` with `stereotype` of `boundary`, `control` or `entity` | Class relationships |
+| `sequence` | Named `lifelines` in left-to-right order | Ordered `messages` with `from`, `to`, `label`, optional string `number` and optional `kind` of `call` (default), `signal` or `reply`. Self-calls are supported. |
+| `design-class` | Named `classes` with optional `stereotype` | Class relationships |
+| `activity` | `nodes` of type `initial`, `action`, `decision`, `merge`, `fork`, `join` or `final`. Only actions require a name. | `flows` with `source`, `target` and optional `guard` without brackets |
+| `component` | Named `components` and optional named `interfaces` | `relationships` of type `dependency` or `realization` |
+| `deployment` | Named `nodes` and optional named `artifacts` | `relationships` of type `communication` between nodes, `deploy` from node to artifact, or `dependency` |
+| `collaboration` | `participants` and optional `notes` | `links` and `messages` as described below |
+
+Supply arrays, including empty connection arrays, and at least one primary
+node. A named element has a `name`. A relationship has a `type`, distinct
+local `source` and `target` IDs and an optional `label`. An arrow points to
+the target, such as the included use case or the parent classifier.
+
+Both class views accept optional `attributes` and `operations` arrays on
+each class. Supply `{id, label, modelId?}` for each member. A member selection
+includes its class ID in `owner`. Class `relationships` support `association`,
+`aggregation`, `composition`, `generalization`, `dependency` and `realization`.
+The first three accept string `sourceMultiplicity` and `targetMultiplicity`.
+Diamonds mark the whole at the source end.
+
+### Collaboration descriptions
 
 - Use a unique nonempty string ID per element within a view. IDs can repeat
   across independent views. Use a separate string for the message number.
@@ -66,9 +116,11 @@ messages. The title and notes are optional. See the [two complete examples](demo
 
 | Operation | Result |
 | --- | --- |
-| `update(view)` | Replace the full view. Validation or layout errors leave the previous view intact. Selection follows the same ID and type. |
-| `on("select", callback)` | Subscribe to changes and return an unsubscribe function. Receive a detached element with its ID and type, or null when cleared. |
+| `update(view)` | Replace the full view. Validation or layout errors leave the previous view intact. Selection follows the same ID, type and model ID. A removed or remapped selection clears once. |
+| `on("select", callback)` | Subscribe to changes and return an unsubscribe function. Receive a detached element with its ID, type and any supplied model ID, or null when cleared. |
 | `select(id)` | Highlight an element and its immediate context. Selecting the same ID twice emits once. Pass null to clear. |
+| `findModel(modelId)` | Return all matching local IDs in keyboard order. |
+| `selectModel(modelId)` | Reveal the unique match and return true. Zero or multiple matches return false without changing selection or camera. Use `select(id)` for an explicit occurrence. |
 | `fit()` | Frame all elements, including annotations. |
 | `reset()` | Return to the opening scale at the current size, keeping the selection visible. |
 | `destroy()` | Release the diagram and allow the host to be reused. Safe to repeat. |
@@ -76,22 +128,22 @@ messages. The title and notes are optional. See the [two complete examples](demo
 `bmuml.version` identifies the library release. Catch `bmuml.BMUmlError`
 and inspect `code`, `path`, `ids` and `message`. A conflicting position
 or a layout with no clear route reports an error. Use a different position
-or narrow the model to one scenario. Self-links are outside this iteration.
+or narrow the model to one scenario. Only sequence messages may have identical endpoints.
 
 ### Navigation
 
 Drag to pan and use the wheel or toolbar to zoom. Tab to the diagram, move
 focus with the arrow keys and select with Enter or Space. Escape clears.
 Shift with arrow keys pans. Plus and minus zoom, F fits and R resets.
-On narrow screens, a complex view opens at a readable scale. Use Fit to
+In a narrow pane, a complex view opens at a readable scale. Use Fit to
 see the whole diagram or select a step to bring it into view.
 
 ## Verification and installation
 
 Open [the offline browser checks](tests/browser.html) to run AC-01 through
-AC-10. Run `python3 -B -m unittest discover -s tests -v` from the checkout
+AC-16. Run `python3 -B -m unittest discover -s tests -v` from the checkout
 for the disposable [installation tests](tests/test_installation.py).
 The optional native [installation procedure](docs/up/components/installation.md)
 copies the library and license files with version and ownership records.
 
-[Scenario and design](docs/up/UC-001.md) · [Graph contract](docs/up/components/visualization.md) · [Test evidence](docs/up/components/testing.md) · [Changelog](CHANGELOG.md)
+[Model navigation](docs/up/UC-002.md) · [Collaborations](docs/up/UC-001.md) · [Graph contract](docs/up/components/visualization.md) · [Test evidence](docs/up/components/testing.md) · [Changelog](CHANGELOG.md)

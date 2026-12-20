@@ -3,47 +3,113 @@ const get = id => document.getElementById(id);
 const element = (tag, text, cls = '') => {
   const el = document.createElement(tag); el.textContent = text; el.className = cls; return el;
 };
-let current = simple, selection = null;
-const diagram = bmuml.render('#diagram', simple);
+
+const views = [
+  ['goals', 'Use cases', useCases, 'Solid lines connect actors to goals. Dashed arrows point to included goals.'],
+  ['analysis', 'Analysis classes', analysis, 'Select a class, an association or an individual member.'],
+  ['sequence', 'Sequence', sequence, 'Read from top to bottom. Dashed arrows show replies.'],
+  ['design', 'Design classes', design, 'Class name, attributes and operations appear in separate compartments.'],
+  ['activity', 'Activity', activity, 'Follow the guard in brackets at each decision.'],
+  ['component', 'Components', component, 'A hollow triangle points to the interface a component provides.'],
+  ['deployment', 'Deployment', deployment, 'The solid line connects hosts. Dashed arrows identify deployed artifacts.'],
+  ['simple', 'Collaboration', simple, 'Short arrows show message direction on a shared object link.'],
+  ['complex', 'Compare runs', complex, 'Two Test Result instances refer to the same class.']
+].map(([id, name, view, legend]) => ({ id, name, view, legend, refs: bmuml.references(view) }));
+
+let current = views[0], selection = null;
+const diagram = bmuml.render('#diagram', current.view);
 get('version').textContent = 'v' + bmuml.version;
-const label = id => {
-  const item = current.participants.find(p => p.id === id);
-  return item.name || item.className;
-};
-function inspect(item) {
-  selection = item?.id ?? null;
-  for (const row of get('steps').children) row.setAttribute('aria-pressed', String(row.dataset.id === selection));
-  if (!item) {
-    get('details').replaceChildren(element('p', 'Select a symbol, link or message to inspect it here.'));
+for (const [key, [name]] of records) get('record').add(new Option(name + ' · ' + key, key));
+
+function showRecord(key) {
+  const record = records.get(key);
+  get('record').value = record ? key : '';
+  const selected = get('selected');
+  selected.replaceChildren();
+  if (selection) {
+    const { type, id, from, to, link, source, target, modelId } = selection;
+    const detail = from ? [from + ' → ' + to, link] : source ? [source, target] : [];
+    selected.textContent = ['Selected ' + type, id, ...detail].filter(Boolean).join(' · ');
+    if (modelId && key !== modelId) {
+      const back = element('button', 'Return to selected record');
+      back.onclick = () => showRecord(modelId);
+      selected.append(back);
+    }
+  }
+  const links = get('destinations');
+  links.replaceChildren();
+  if (!record) {
+    get('details').replaceChildren(element('p', selection ?
+      'This element has no model details. It remains selected in the diagram.' :
+      'Pick an element in the diagram or find a record above to see where it appears.'));
     return;
   }
-  const title = item.label || item.text || item.className || item.name || 'Object link';
-  const detail = item.type === 'message' ? label(item.from) + ' → ' + label(item.to) + ' · ' + item.link :
-    item.type === 'link' ? label(item.source) + ' ↔ ' + label(item.target) :
-    item.type === 'note' ? 'Attached to ' + item.target :
-    current.links.filter(l => [l.source, l.target].includes(item.id)).map(l => l.id).join(' · ');
-  get('details').replaceChildren(element('span', item.type.toUpperCase() + '  /  ' + item.id, 'tag'),
-    element('strong', title), element('p', detail));
+  get('details').replaceChildren(element('span', key, 'tag'), element('strong', record[0]), element('p', record[1]));
+  links.append(element('p', 'Appears in', 'eyebrow'));
+  for (const entry of views) {
+    for (const ref of entry.refs.filter(r => r.modelId === key)) {
+      const button = element('button', entry.name + ' · ' + ref.id);
+      button.setAttribute('aria-pressed', String(current === entry && selection?.id === ref.id));
+      button.onclick = () => {
+        if (current !== entry) show(entry);
+        diagram.select(ref.id);
+        showRecord(key);
+        get('diagram').querySelector('[role=listbox]').focus();
+      };
+      links.append(button);
+    }
+  }
+  if (!links.querySelector('button')) links.append(element('p', 'No diagram shows this record.'));
 }
-function show(model) {
-  get('diagram').classList.toggle('large', model === complex);
-  if (current !== model) diagram.update(model);
-  current = model;
-  get('simple').setAttribute('aria-pressed', String(current === simple));
-  get('complex').setAttribute('aria-pressed', String(current === complex));
-  get('steps').replaceChildren(...model.messages.map(m => {
+
+function inspect(item) {
+  selection = item;
+  for (const row of get('steps').children) row.setAttribute('aria-pressed', String(row.dataset.id === item?.id));
+  showRecord(item?.modelId);
+}
+
+function show(entry) {
+  const key = get('record').value;
+  if (current !== entry) {
+    diagram.update(entry.view);
+    current = entry;
+    diagram.select(null);
+  }
+  const view = entry.view;
+  get('diagram').classList.toggle('large', view === complex || view === activity);
+  for (const tab of get('views').children) tab.setAttribute('aria-pressed', String(tab.id === entry.id));
+  get('notation').textContent = entry.legend;
+  get('contents').textContent = view.messages ? 'Message sequence' : 'Diagram elements';
+  const rows = view.messages || [
+    ...(view.subject ? [view.subject] : []),
+    ...Object.values(view).filter(Array.isArray).flat().flatMap(item => [item, ...(item.attributes || []), ...(item.operations || [])])
+  ];
+  get('steps').replaceChildren(...rows.map(item => {
     const button = element('button', '');
-    button.dataset.id = m.id;
-    button.append(element('span', m.number, 'tag'), element('span', m.label), element('small', label(m.from) + ' → ' + label(m.to)));
-    button.onclick = () => diagram.select(m.id);
+    button.dataset.id = item.id;
+    const title = item.name || item.label || item.guard || item.type;
+    const detail = item.from ? item.from + ' → ' + item.to : item.source ? item.source + ' · ' + item.target : item.modelId;
+    button.append(element('span', item.number || item.id, 'tag'), element('span', title), element('small', detail || ''));
+    button.onclick = () => { diagram.select(item.id); showRecord(item.modelId); };
     return button;
   }));
-  inspect([...model.participants, ...model.links, ...model.messages, ...(model.notes || [])].find(i => i.id === selection));
+  inspect(selection);
+  if (key && !diagram.selectModel(key)) showRecord(key);
 }
 diagram.on('select', inspect);
-get('simple').onclick = () => show(simple);
-get('complex').onclick = () => show(complex);
-show(simple);
+for (const entry of views) {
+  const button = element('button', entry.name);
+  button.id = entry.id;
+  button.onclick = () => show(entry);
+  get('views').append(button);
+}
+get('record').onchange = event => {
+  const key = event.target.value;
+  if (!key) { diagram.select(null); showRecord(); }
+  else if (!diagram.selectModel(key)) showRecord(key);
+};
+show(current);
+diagram.selectModel('UC-1');
 
 let second;
 function create() {

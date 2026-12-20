@@ -1,19 +1,33 @@
-/* BMUml · Offline analysis collaborations for BMForge. */
+/* BMUml · Offline USDP diagrams for BMForge. */
 ((window, engine) => {
   'use strict';
 
-  const VERSION = '0.1.0';
+  const VERSION = '1.0.0';
   const roles = ['actor', 'boundary', 'control', 'entity'];
+  const diagramTypes = {
+    collaboration: 'collaboration', useCase: 'use-case', analysis: 'analysis-class',
+    sequence: 'sequence', design: 'design-class', activity: 'activity',
+    component: 'component', deployment: 'deployment'
+  };
+  const classRelations = ['association', 'generalization', 'dependency', 'aggregation', 'composition', 'realization'];
+  const activityKinds = ['initial', 'action', 'decision', 'merge', 'fork', 'join', 'final'];
+  const messageKinds = ['call', 'signal', 'reply'];
   const en = {
-    title: 'Analysis collaboration', fit: 'Fit', reset: 'Reset', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
+    titles: {
+      collaboration: 'Analysis collaboration', 'use-case': 'Use cases', 'analysis-class': 'Analysis classes',
+      sequence: 'Sequence', 'design-class': 'Design classes', activity: 'Activity',
+      component: 'Components', deployment: 'Deployment'
+    },
+    fit: 'Fit', reset: 'Reset', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
     help: 'Arrow keys move focus. Enter selects. Escape clears. Shift and arrows pan. Plus and minus zoom. F fits. R resets.',
     INVALID_CONTAINER: 'Expected one connected, empty container with a visible size.',
     INVALID_DATA: 'Expected a diagram object.', INVALID_ARRAY: 'Expected an array.',
     INVALID_TEXT: 'Expected a nonempty string.', EMPTY: 'At least one participant is required.',
     DUPLICATE_ID: 'ID already used in this view.', UNSUPPORTED_TYPE: 'Unsupported element type.',
-    MISSING_ENDPOINT: 'Unknown participant.', MISSING_LINK: 'Unknown link.',
+    MISSING_ENDPOINT: 'Unknown endpoint.', MISSING_LINK: 'Unknown link.',
+    EMPTY_VIEW: 'At least one element is required.', INVALID_RELATION: 'Invalid endpoints for this relationship.',
     ENDPOINT_MISMATCH: 'Message endpoints must match the link in either direction.',
-    SELF_LINK: 'This view needs two distinct participants per link.',
+    SELF_LINK: 'This relationship needs two distinct endpoints.',
     INVALID_POSITION: 'Expected finite x and y within ten million diagram units of the origin.',
     CONFLICT: 'Fixed participant positions overlap.', NO_SPACE: 'No readable route between these positions.',
     UNKNOWN_ID: 'Unknown element.', UNKNOWN_EVENT: 'Expected select and a callback.',
@@ -28,29 +42,38 @@
   }
   function fail(code, path, ...ids) { throw new BMUmlError(code, path, ids); }
 
+  function text(value, path) {
+    if (typeof value !== 'string' || !value.trim()) fail('INVALID_TEXT', path);
+    return value;
+  }
   // Project only the public fields. Caller IDs never enter selectors or SVG markup.
   function read(input) {
-    const items = new Map(), participants = [], links = [], messages = [], notes = [];
-    function text(value, path) {
-      if (typeof value !== 'string' || !value.trim()) fail('INVALID_TEXT', path);
-      return value;
-    }
     if (!input || typeof input !== 'object') fail('INVALID_DATA', 'view');
-    if (input.type !== 'collaboration') fail('UNSUPPORTED_TYPE', 'type');
-    const title = input.title === undefined ? en.title : text(input.title, 'title');
-    function collect(key, type, list, fields) {
-      const data = input[key] === undefined && key === 'notes' ? [] : input[key];
-      if (!Array.isArray(data)) fail('INVALID_ARRAY', key);
-      data.forEach((v, index) => {
-        const path = key + '[' + index + ']';
-        if (!v || typeof v !== 'object') fail('INVALID_DATA', path);
-        const id = text(v.id, path + '.id');
-        if (items.has(id)) fail('DUPLICATE_ID', path + '.id', id);
-        if (type && v.type !== undefined && v.type !== type) fail('UNSUPPORTED_TYPE', path + '.type', id);
-        const item = { id, type: type || v.type, ...fields(v, path) };
-        items.set(id, item);
-        list.push(item);
-      });
+    const type = input.type;
+    if (!Object.values(diagramTypes).includes(type)) fail('UNSUPPORTED_TYPE', 'type');
+    const title = input.title === undefined ? en.titles[type] : text(input.title, 'title');
+    const items = new Map(), participants = [], links = [], messages = [], notes = [];
+    const model = { type, title, participants, links, messages, notes, items };
+    function add(v, path, expected, fields) {
+      if (!v || typeof v !== 'object' || Array.isArray(v)) fail('INVALID_DATA', path);
+      const id = text(v.id, path + '.id');
+      if (items.has(id)) fail('DUPLICATE_ID', path + '.id', id);
+      if (expected && v.type !== undefined && v.type !== expected) fail('UNSUPPORTED_TYPE', path + '.type', id);
+      const item = { id, type: expected || v.type };
+      if (v.modelId !== undefined) item.modelId = text(v.modelId, path + '.modelId');
+      // Reserve the owner ID before validating nested class members.
+      items.set(id, item);
+      return Object.assign(item, fields(v, path));
+    }
+    function collect(key, expected, list, fields, { source = input, prefix = '', optional = false } = {}) {
+      const data = source[key] === undefined && optional ? [] : source[key];
+      if (!Array.isArray(data)) fail('INVALID_ARRAY', prefix + key);
+      for (const [index, v] of data.entries())
+        list.push(add(v, prefix + key + '[' + index + ']', expected, fields));
+    }
+    if (type !== diagramTypes.collaboration) {
+      readProjection(input, model, collect, add);
+      return model;
     }
     collect('participants', null, participants, (v, p) => {
       if (!roles.includes(v.type)) fail('UNSUPPORTED_TYPE', p + '.type', v.id);
@@ -83,8 +106,114 @@
     collect('notes', 'note', notes, (v, p) => {
       if (!items.has(v.target) || items.get(v.target).type === 'note') fail('UNKNOWN_ID', p + '.target', v.id);
       return { target: v.target, text: text(v.text, p + '.text') };
+    }, { optional: true });
+    return model;
+  }
+
+  // A host can index unopened views without creating a canvas for each one.
+  function references(input) {
+    return [...read(input).items.values()].filter(item => item.modelId !== undefined)
+      .map(({ id, type, modelId }) => ({ id, type, modelId }));
+  }
+
+  function validRelation(diagram, kind, a, b) {
+    if (diagram === diagramTypes.useCase) {
+      if (kind === 'association') return a !== b;
+      if (kind === 'generalization') return a === b;
+      return a === 'use-case' && b === 'use-case';
+    }
+    if (kind === 'deploy') return a === 'node' && b === 'artifact';
+    if (kind === 'communication') return a === 'node' && b === 'node';
+    if (kind === 'flow') return a !== 'final' && b !== 'initial';
+    return true;
+  }
+
+  function readProjection(input, model, collect, add) {
+    const { type, participants, links, messages } = model;
+    const named = (v, p) => ({ name: text(v.name, p + '.name') });
+    const optional = (v, p, key) => v[key] === undefined ? {} : { [key]: text(v[key], p + '.' + key) };
+    const requireNodes = key => {
+      if (!input[key].length) fail('EMPTY_VIEW', key);
+    };
+    let allowed;
+    switch (type) {
+      case diagramTypes.useCase:
+        collect('actors', 'actor', participants, named);
+        collect('useCases', 'use-case', participants, named);
+        requireNodes('useCases');
+        if (input.subject !== undefined) model.subject = add(input.subject, 'subject', 'subject', named);
+        allowed = ['association', 'include', 'extend', 'generalization'];
+        break;
+      case diagramTypes.analysis:
+      case diagramTypes.design:
+        collect('classes', 'class', participants, (v, p) => {
+          const result = { ...named(v, p), ...optional(v, p, 'stereotype') };
+          if (type === diagramTypes.analysis && !roles.slice(1).includes(v.stereotype))
+            fail('UNSUPPORTED_TYPE', p + '.stereotype', v.id);
+          for (const [key, kind] of [['attributes', 'attribute'], ['operations', 'operation']]) {
+            result[key] = [];
+            collect(key, kind, result[key], (member, path) => ({
+              owner: v.id, label: text(member.label, path + '.label')
+            }), { source: v, prefix: p + '.', optional: true });
+          }
+          return result;
+        });
+        requireNodes('classes');
+        allowed = classRelations;
+        break;
+      case diagramTypes.sequence:
+        collect('lifelines', 'lifeline', participants, named);
+        requireNodes('lifelines');
+        break;
+      case diagramTypes.activity:
+        collect('nodes', null, participants, (v, p) => {
+          if (!activityKinds.includes(v.type)) fail('UNSUPPORTED_TYPE', p + '.type', v.id);
+          return v.type === 'action' ? named(v, p) : optional(v, p, 'name');
+        });
+        requireNodes('nodes');
+        allowed = ['flow'];
+        break;
+      case diagramTypes.component:
+        collect('components', 'component', participants, named);
+        collect('interfaces', 'interface', participants, named, { optional: true });
+        requireNodes('components');
+        allowed = ['dependency', 'realization'];
+        break;
+      case diagramTypes.deployment:
+        collect('nodes', 'node', participants, named);
+        collect('artifacts', 'artifact', participants, named, { optional: true });
+        requireNodes('nodes');
+        allowed = ['communication', 'deploy', 'dependency'];
+        break;
+    }
+    const endpoints = new Map(participants.map(v => [v.id, v.type]));
+    function endpoint(v, p, key) {
+      if (!endpoints.has(v[key])) fail('MISSING_ENDPOINT', p + '.' + key, v.id);
+      return endpoints.get(v[key]);
+    }
+    if (type === diagramTypes.sequence) {
+      collect('messages', 'message', messages, (v, p) => {
+        endpoint(v, p, 'from');
+        endpoint(v, p, 'to');
+        const kind = v.kind === undefined ? 'call' : v.kind;
+        if (!messageKinds.includes(kind)) fail('UNSUPPORTED_TYPE', p + '.kind', v.id);
+        return { from: v.from, to: v.to, kind, label: text(v.label, p + '.label'), ...optional(v, p, 'number') };
+      });
+      return;
+    }
+    const activity = type === diagramTypes.activity;
+    collect(activity ? 'flows' : 'relationships', activity ? 'flow' : null, links, (v, p) => {
+      const kind = activity ? 'flow' : v.type;
+      if (!allowed.includes(kind)) fail('UNSUPPORTED_TYPE', p + '.type', v.id);
+      const a = endpoint(v, p, 'source'), b = endpoint(v, p, 'target');
+      if (v.source === v.target) fail('SELF_LINK', p, v.id);
+      if (!validRelation(type, kind, a, b))
+        fail('INVALID_RELATION', p, v.id, v.source, v.target);
+      const edge = { source: v.source, target: v.target, ...optional(v, p, activity ? 'guard' : 'label') };
+      if (a === 'class' && ['association', 'aggregation', 'composition'].includes(kind))
+        Object.assign(edge, optional(v, p, 'sourceMultiplicity'), optional(v, p, 'targetMultiplicity'));
+      return edge;
     });
-    return { title, participants, links, messages, notes, items };
   }
 
   // All coordinates below are diagram units, before zoom and pan.
@@ -119,7 +248,7 @@
   }
 
   // Try short orthogonal routes first. Outer tracks let links pass occupied bands.
-  function* routes(a, b, outer, step) {
+  function* routes(a, b, outer, step, fanOut = true) {
     if (a.x === b.x || a.y === b.y) yield [a, b];
     if (a.x !== b.x && a.y !== b.y) {
       for (const f of [.5, .33, .67]) {
@@ -129,7 +258,7 @@
       }
       // A short fan-out separates the cross-band link from the straight
       // links of the adjacent rows. Keep captions clear of the middle span.
-      for (const f of [.5, .36, .64, .7, .3]) {
+      if (fanOut) for (const f of [.5, .36, .64, .7, .3]) {
         const x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
         const sx = Math.sign(b.x - a.x), sy = Math.sign(b.y - a.y);
         const x1 = a.x + sx * (sy > 0 ? 84 : 46), x2 = b.x - sx * (sy < 0 ? 84 : 46);
@@ -156,7 +285,269 @@
     }
   }
 
+  // Layer the graph in input order. Back edges may return to an earlier
+  // layer, but must never keep a cyclic model from finishing layout.
+  function layers(model) {
+    const { participants, links, type } = model;
+    const next = new Map(participants.map(p => [p.id, []]));
+    const degree = new Map(participants.map(p => [p.id, 0]));
+    for (const edge of links) {
+      if (type === diagramTypes.useCase && (edge.type === 'association' ||
+          model.items.get(edge.source).type === 'actor')) continue;
+      next.get(edge.source).push(edge.target);
+      degree.set(edge.target, degree.get(edge.target) + 1);
+    }
+    const rank = new Map(participants.map(p => [p.id, 0]));
+    const pending = new Set(next.keys());
+    while (pending.size) {
+      const ready = [...pending].filter(id => !degree.get(id));
+      if (!ready.length) ready.push(pending.values().next().value);
+      for (const id of ready) {
+        pending.delete(id);
+        for (const dst of next.get(id)) {
+          if (!pending.has(dst)) continue;
+          rank.set(dst, Math.max(rank.get(dst), rank.get(id) + 1));
+          degree.set(dst, degree.get(dst) - 1);
+        }
+      }
+    }
+    const bands = [];
+    for (const p of participants) {
+      const i = rank.get(p.id) + (p.type === 'use-case' ? 1 : 0);
+      (bands[i] ||= []).push(p);
+    }
+    return bands.filter(Boolean);
+  }
+
+  // Measure each symbol and its compartments before positioning neighbours.
+  function measureNode(item, compact = false) {
+    const caption = wrap(item.name || '', compact && item.type === 'use-case' ? 98 : 166);
+    let w = Math.max(126, caption.w + 30), h = caption.h + 32, shape = 'rectangle';
+    const rows = [], rules = [];
+    let title = caption;
+    switch (item.type) {
+      case 'actor':
+        w = 66; h = 66;
+        break;
+      case 'use-case':
+        shape = 'ellipse';
+        w = compact ? Math.max(136, caption.w * 1.25 + 18) : Math.max(170, caption.w * 1.35 + 20);
+        h = Math.max(74, caption.h * 1.45 + 26);
+        break;
+      case 'class':
+        title = wrap((item.stereotype ? '«' + item.stereotype + '»\n' : '') + item.name, 216);
+        w = Math.max(172, title.w + 34);
+        h = title.h + 24;
+        for (const group of [item.attributes, item.operations]) {
+          rules.push(h);
+          h += 12;
+          for (const member of group) {
+            const row = wrap(member.label, 240);
+            w = Math.max(w, row.w + 32);
+            rows.push({ ...row, item: member, offset: h + row.h / 2 - 3 });
+            h += row.h + 6;
+          }
+        }
+        break;
+      case 'action':
+        shape = 'roundrectangle';
+        break;
+      case 'initial': case 'final':
+        shape = 'ellipse'; w = h = 30;
+        break;
+      case 'decision': case 'merge':
+        shape = 'diamond';
+        w = item.name ? Math.max(104, caption.w * 1.9 + 28) : 46;
+        h = item.name ? caption.h * 2 + 38 : 46;
+        break;
+      case 'fork': case 'join':
+        w = 152; h = 8;
+        break;
+      case 'component':
+        w += 40; h += 10;
+        break;
+      case 'artifact': case 'interface':
+        title = wrap('«' + item.type + '»\n' + item.name, 182);
+        w = Math.max(142, title.w + 32); h = title.h + 28;
+        break;
+      case 'node':
+        w += 24; h += 22;
+        break;
+    }
+    return { item, w, h, shape, title, rows, rules };
+  }
+
+  function placeNode(scene, measured, x, y) {
+    const { item, w, h, title, rows, rules } = measured;
+    const node = { ...measured, x, y, key: 'p' + scene.nodes.size };
+    const caption = { ...title, item, x, y, node };
+    if (item.type === 'actor') caption.y += (scene.vertical ? -1 : 1) * (h / 2 + 10 + title.h / 2);
+    if (['initial', 'final', 'fork', 'join'].includes(item.type)) caption.x += w / 2 + 10 + title.w / 2;
+    if (item.type === 'class') caption.y = y - h / 2 + rules[0] / 2;
+    if (item.type === 'component') caption.x -= 17;
+    if (item.type === 'node') { caption.x -= 6; caption.y += 6; }
+    node.footprint = item.name ? bounds([node, caption]) : box(x, y, w, h);
+    scene.nodes.set(item.id, node);
+    scene.labels.set(item.id, caption);
+    for (const row of rows) {
+      scene.labels.set(row.item.id, { ...row, x, y: y - h / 2 + row.offset, w: w - 6, h: row.h + 6 });
+    }
+  }
+
+  const stereotypes = { include: '«include»', extend: '«extend»', deploy: '«deploy»' };
+  function relationText(item) {
+    return [stereotypes[item.type], item.guard ? '[' + item.guard + ']' : item.label].filter(Boolean).join('\n');
+  }
+
+  function layoutGraph(model, width) {
+    const compact = width < 720, goals = model.type === diagramTypes.useCase;
+    const vertical = model.type === diagramTypes.activity || compact;
+    const scene = { nodes: new Map(), edges: [], labels: new Map(), vertical };
+    const bands = layers(model).map(band => band.map(item => measureNode(item, compact)));
+    const labels = model.links.map(link => wrap(relationText(link), 132));
+    const gap = vertical ? Math.max(goals ? 110 : 68, ...labels.map(c => c.h + 32)) : Math.max(108, ...labels.map(c => c.w + 64));
+    const crossGap = compact ? 24 : vertical ? Math.max(58, ...labels.map(c => c.w + 22)) : 68;
+    let start = 0;
+    for (const band of bands) {
+      const depth = Math.max(...band.map(n => vertical ? n.h : n.item.type === 'actor' ? Math.max(n.w, n.title.w) : n.w));
+      const spans = band.map(n => vertical ? Math.max(n.w, n.title.w) : n.h + (n.item.type === 'actor' ? n.title.h + 10 : 0));
+      let offset = -(spans.reduce((a, b) => a + b, 0) + (band.length - 1) * crossGap) / 2;
+      for (const [i, node] of band.entries()) {
+        const along = start + depth / 2, across = offset + spans[i] / 2;
+        placeNode(scene, node, vertical ? across : along, vertical ? along : across);
+        offset += spans[i] + crossGap;
+      }
+      start += depth + gap;
+    }
+    const occupied = [...scene.nodes.values()].map(n => n.footprint), paths = [];
+    // A line may leave its own symbol, but it must clear an external caption.
+    for (const n of scene.nodes.values()) {
+      if (n.item.name && (n.footprint.w > n.w || n.footprint.h > n.h))
+        occupied.push(scene.labels.get(n.item.id));
+    }
+    for (const item of model.links) routeRelation(scene, item, occupied, paths);
+    if (model.subject) {
+      // On a narrow host actors approach from above. Leave that side of
+      // the frame clear and put the title below all internal relationships.
+      const cases = [...scene.nodes.values()].filter(n => n.item.type === 'use-case');
+      const inside = scene.edges.filter(e => e.points[0].item.type === 'use-case' && e.points.at(-1).item.type === 'use-case');
+      const b = bounds([...cases, ...inside.flatMap(e => [...e.cells, ...e.sections])]);
+      const title = wrap(model.subject.name, b.w), side = vertical ? 1 : -1;
+      scene.boundary = box(b.x, b.y + side * (title.h + 16) / 2, b.w + (compact ? 26 : 66), b.h + title.h + 76);
+      scene.boundary.item = model.subject;
+      const label = { ...title, item: model.subject, x: b.x, y: b.y + side * (b.h / 2 + title.h / 2 + 23) };
+      scene.labels.set(model.subject.id, label);
+      occupied.push(scene.boundary);
+    }
+    scene.extent = bounds([...occupied, ...paths]);
+    return scene;
+  }
+
+  // Clip only for planning text and hit regions. Cytoscape clips the visible
+  // stroke and its arrowheads to the same node shape.
+  function port(node, toward) {
+    const dx = toward.x - node.x, dy = toward.y - node.y;
+    const x = Math.abs(dx) * 2 / node.w, y = Math.abs(dy) * 2 / node.h;
+    const scale = node.shape === 'ellipse' ? Math.hypot(x, y) :
+                  node.shape === 'diamond' ? x + y : Math.max(x, y);
+    return { x: node.x + dx / scale, y: node.y + dy / scale };
+  }
+
+  function routeRelation(scene, item, occupied, paths) {
+    const a = scene.nodes.get(item.source), b = scene.nodes.get(item.target);
+    const label = relationText(item), title = label && wrap(label, 132);
+    const outer = bounds([...occupied, ...paths]);
+    const candidates = [[a, b]];
+    // Separate parallel and reverse relations without merging their IDs.
+    for (const sign of [-1, 1]) {
+      const mid = segment(a, b);
+      if (a.x === b.x) mid.x += sign * (Math.max(a.w, b.w) / 2 + 54);
+      else mid.y += sign * (Math.max(a.h, b.h) / 2 + 54);
+      candidates.push([a, mid, b]);
+    }
+    let best;
+    for (const path of [...candidates, ...routes(a, b, outer, 76, false)]) {
+      const visible = [port(a, path[1]), ...path.slice(1, -1), port(b, path.at(-2))];
+      const sections = visible.slice(1).map((q, i) => segment(visible[i], q));
+      if (sections.some((s, i) => occupied.some(o => {
+        if ((o === a.footprint && !i) || (o === b.footprint && i === sections.length - 1)) return false;
+        return intersects(o, s, 6);
+      }))) continue;
+      let score = (sections.length - 1) * 70;
+      for (const s of sections) {
+        score += Math.hypot(s.w, s.h);
+        for (const other of paths) {
+          if (intersects(s, other, 2)) score += (!s.w && !other.w || !s.h && !other.h) ? 900 : 48;
+        }
+      }
+      if (best && score >= best.score) continue;
+      const cells = [];
+      function place(t, from, to, end) {
+        const dist = Math.hypot(to.x - from.x, to.y - from.y);
+        const dx = (to.x - from.x) / dist, dy = (to.y - from.y) / dist;
+        const w = t.w + 8, h = t.h + 4;
+        const space = (Math.abs(dy) * w + Math.abs(dx) * h) / 2 + 6;
+        for (const fraction of (end ? [0] : [.5, .36, .64])) {
+          const along = end ? 18 + (Math.abs(dx) * w + Math.abs(dy) * h) / 2 : dist * fraction;
+          for (const side of [-1, 1]) {
+            const cell = { ...t, item, w, h, x: from.x + dx * along - side * dy * space,
+                           y: from.y + dy * along + side * dx * space };
+            if (![...occupied, ...cells, ...paths].some(o => intersects(o, cell, 3))) {
+              cells.push(cell);
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+      if (item.sourceMultiplicity && !place(wrap(item.sourceMultiplicity, 70), visible[0], visible[1], true)) continue;
+      if (item.targetMultiplicity && !place(wrap(item.targetMultiplicity, 70), visible.at(-1), visible.at(-2), true)) continue;
+      const longest = sections.map((s, i) => ({ i, size: Math.hypot(s.w, s.h) })).sort((a, b) => b.size - a.size);
+      if (title && !longest.some(({ i }) => place(title, visible[i], visible[i + 1], false))) continue;
+      const anchor = cells.at(-1) || sections[longest[0].i];
+      best = { score, points: path, sections, anchor, cells, item, key: 'l' + scene.edges.length };
+    }
+    if (!best) fail('NO_SPACE', item.type === 'flow' ? 'flows' : 'relationships', item.id, a.item.id, b.item.id);
+    scene.edges.push(best);
+    paths.push(...best.sections);
+    occupied.push(...best.cells);
+  }
+
+  function layoutSequence(model) {
+    const scene = { nodes: new Map(), edges: [], labels: new Map(), timeline: [] };
+    const heads = model.participants.map(item => measureNode(item));
+    const rows = model.messages.map(item => ({
+      item, ...wrap((item.number ? item.number + ': ' : '') + item.label, 190)
+    }));
+    const spacing = Math.max(190, ...heads.map(head => head.w + 42), ...rows.map(row => row.w + 60));
+    const height = Math.max(...heads.map(head => head.h));
+    heads.forEach((head, i) => placeNode(scene, { ...head, h: height }, i * spacing, height / 2));
+    let y = height + 20;
+    for (const row of rows) {
+      const { item, w, h } = row;
+      const x1 = scene.nodes.get(item.from).x, x2 = scene.nodes.get(item.to).x;
+      const self = x1 === x2, turn = self ? x1 + 48 : x2;
+      const label = { ...row, x: self ? x1 + w / 2 + 14 : (x1 + x2) / 2, y: y + h / 2 };
+      scene.labels.set(item.id, label);
+      y += h + 12;
+      const sections = [segment({ x: x1, y }, { x: turn, y })];
+      if (self) sections.push(box(turn, y + 14, 0, 28), box(x1 + 24, y + 28, 48, 0));
+      scene.timeline.push({ item, x1, x2, turn, y, sections });
+      y += self ? 56 : 30;
+    }
+    scene.bottom = y + 32;
+    const shapes = [...scene.labels.values(), ...scene.nodes.values(), ...scene.timeline.flatMap(r => r.sections)];
+    for (const n of scene.nodes.values()) {
+      shapes.push(box(n.x, scene.bottom, 0, 0));
+      scene.timeline.push({ item: n.item, sections: [box(n.x, (height + scene.bottom) / 2, 0, scene.bottom - height)] });
+    }
+    scene.extent = bounds(shapes);
+    return scene;
+  }
+
   function layout(model, width, linear = false) {
+    if (model.type === diagramTypes.sequence) return layoutSequence(model);
+    if (model.type !== diagramTypes.collaboration) return layoutGraph(model, width);
     const { participants, links, messages, notes } = model;
     const nodes = new Map(), edges = [], labels = new Map(), occupied = [], paths = [];
     const groups = links.map(link => {
@@ -276,9 +667,11 @@
     '<g stroke="#f0f5ff" stroke-width="2.6" stroke-linecap="round" fill="none">' + art[role] + '</g></svg>');
   function graphElements(scene) {
     const nodes = [...scene.nodes.values()].map(n => ({
-      data: { id: n.key, icon: symbol(n.item.type) }, position: { x: n.x, y: n.y }
+      data: { id: n.key, w: n.w, h: n.h, shape: n.shape || 'rectangle',
+              ...(!n.shape || n.item.type === 'actor' ? { icon: symbol(n.item.type) } : {}) },
+      position: { x: n.x, y: n.y }
     }));
-    const edges = scene.edges.map(({ points, key }) => {
+    const edges = scene.edges.map(({ points, key, item }) => {
       const a = points[0], b = points[points.length - 1], dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
       // Cytoscape segment controls use fractions along and distances normal to the center line.
       const bends = points.slice(1, -1);
@@ -287,7 +680,7 @@
         weights: bends.map(p => ((p.x - a.x) * dx + (p.y - a.y) * dy) / (length * length)),
         distances: bends.map(p => ((p.y - a.y) * dx - (p.x - a.x) * dy) / length)
       });
-      return { data };
+      return { data, classes: edgeStyle[item.type] || '' };
     });
     return [...nodes, ...edges];
   }
@@ -298,10 +691,116 @@
     parent.append(el);
     return el;
   }
+  const edgeStyle = {
+    include: 'dashed open', extend: 'dashed open', dependency: 'dashed open', deploy: 'dashed open',
+    generalization: 'triangle', realization: 'dashed triangle', aggregation: 'diamond hollow',
+    composition: 'diamond', flow: 'open'
+  };
+
+  function drawSymbol(g, node, bottom) {
+    const { w, h, item, rules } = node, left = -w / 2, top = -h / 2;
+    const line = d => svg(g, 'path', { d, stroke: 'currentColor', 'stroke-width': 1.7, fill: 'none' });
+    const frame = { stroke: 'currentColor', 'stroke-width': 1.8, fill: '#162641' };
+    const rect = { x: left, y: top, width: w, height: h };
+    switch (item.type) {
+      case 'actor': break; // bundled symbol on the graph node
+      case 'use-case':
+        svg(g, 'ellipse', { rx: w / 2, ry: h / 2, ...frame });
+        break;
+      case 'initial': case 'final':
+        if (item.type === 'final') svg(g, 'circle', { r: 15, ...frame });
+        svg(g, 'circle', { r: item.type === 'final' ? 10 : 14, fill: 'currentColor' });
+        break;
+      case 'decision': case 'merge':
+        svg(g, 'path', { d: `M0 ${top}L${-left} 0 0 ${-top} ${left} 0Z`, ...frame });
+        break;
+      case 'fork': case 'join':
+        svg(g, 'rect', { ...rect, fill: 'currentColor' });
+        break;
+      case 'node':
+        svg(g, 'path', { d: `M${left} ${top + 12}l12 -12h${w - 12}v${h - 12}l-12 12H${left}Z`, ...frame });
+        line(`M${left} ${top + 12}h${w - 12}v${h - 12}M${-left - 12} ${top + 12}l12 -12`);
+        break;
+      default:
+        svg(g, 'rect', { ...rect, ...frame, rx: item.type === 'action' ? 16 : 0 });
+        for (const y of rules) line(`M${left} ${top + y}h${w}`);
+        if (item.type === 'component') {
+          const x = -left - 30;
+          line(`M${x} -12h18v24h-18Z`);
+          for (const y of [-9, 3]) svg(g, 'rect', { x: x - 5, y, width: 10, height: 6, ...frame });
+        }
+        if (item.type === 'lifeline')
+          svg(g, 'line', { y1: h / 2, y2: bottom - node.y, stroke: 'currentColor', 'stroke-dasharray': '6 5' });
+    }
+  }
+
+  function drawText(g, cell, x = 0, y = 0, start = false) {
+    const t = svg(g, 'text', { fill: 'currentColor', 'text-anchor': start ? 'start' : 'middle' });
+    cell.lines.forEach((str, i) => {
+      svg(t, 'tspan', { x, y: y + 5 + (i - (cell.lines.length - 1) / 2) * lineHeight }).textContent = str;
+    });
+    return t;
+  }
+
+  function drawSequenceArrow(g, row) {
+    const { x1, x2, turn, y, item } = row;
+    const self = x1 === x2;
+    const tail = self ? 'v28H' + x2 : '';
+    svg(g, 'path', { d: `M${x1} ${y}H${turn}${tail}`, stroke: 'currentColor', fill: 'none',
+      'stroke-width': 1.8, 'stroke-dasharray': item.kind === 'reply' ? '6 4' : 'none' });
+    const filled = item.kind === 'call';
+    svg(g, 'path', { d: 'M-11 -5L0 0L-11 5' + (filled ? 'Z' : ''), stroke: 'currentColor',
+      fill: filled ? 'currentColor' : 'none', 'stroke-width': 1.8,
+      transform: `translate(${x2} ${y + (self ? 28 : 0)}) scale(${x2 > x1 ? 1 : -1} 1)` });
+  }
+
+  function annotateProjection(layer, scene) {
+    const marks = new Map();
+    function group(item, x = 0, y = 0) {
+      const g = svg(layer, 'g', { transform: `translate(${x} ${y})`, 'data-kind': item.type });
+      marks.set(item.id, g);
+      return g;
+    }
+    for (const edge of scene.edges) {
+      const g = group(edge.item);
+      for (const cell of edge.cells) drawText(g, cell, cell.x, cell.y);
+    }
+    for (const cell of scene.labels.values()) {
+      const { node, item, x, y } = cell;
+      if (node) {
+        const g = group(item, node.x, node.y);
+        drawSymbol(g, node, scene.bottom);
+        if (item.name) {
+          const t = drawText(g, cell, x - node.x, y - node.y);
+          if (item.type === 'lifeline') t.setAttribute('text-decoration', 'underline');
+        }
+      } else if (item.type === 'subject') {
+        const g = group(item), b = scene.boundary;
+        svg(g, 'rect', { x: b.x - b.w / 2, y: b.y - b.h / 2, width: b.w, height: b.h,
+          stroke: 'currentColor', opacity: .65, 'stroke-width': 1.4, fill: 'none' });
+        drawText(g, cell, x, y);
+      } else if (item.type !== 'message') {
+        const g = group(item, x, y);
+        if (item.owner) {
+          svg(g, 'rect', { x: -cell.w / 2, y: -cell.h / 2, width: cell.w, height: cell.h, class: 'bmu-member' });
+          drawText(g, cell, 10 - cell.w / 2, 0, true);
+        } else drawText(g, cell);
+      }
+    }
+    for (const row of scene.timeline || []) {
+      if (row.item.type !== 'message') continue;
+      const cell = scene.labels.get(row.item.id), g = group(row.item);
+      drawSequenceArrow(g, row);
+      svg(g, 'rect', { x: cell.x - cell.w / 2, y: cell.y - cell.h / 2, width: cell.w, height: cell.h, fill: '#111d30' });
+      drawText(g, cell, cell.x, cell.y);
+    }
+    return marks;
+  }
+
   function annotate(layer, scene) {
     const marks = new Map();
     for (const c of scene.labels.values()) {
-      const { item, x, y, w, h, lines } = c;
+      const { item, x, y, w, h } = c;
       const g = svg(layer, 'g', { transform: 'translate(' + x + ' ' + y + ')', 'data-kind': item.type });
       marks.set(item.id, g);
       const start = -w / 2, top = -h / 2;
@@ -321,11 +820,8 @@
           'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' });
         textX = start + 43;
       }
-      const t = svg(g, 'text', { fill: 'currentColor', 'text-anchor': textX ? 'start' : 'middle' });
+      const t = drawText(g, c, textX, 0, !!textX);
       if (roles.includes(item.type)) t.setAttribute('text-decoration', 'underline');
-      lines.forEach((str, i) => {
-        svg(t, 'tspan', { x: textX, y: 5 + (i - (lines.length - 1) / 2) * lineHeight }).textContent = str;
-      });
     }
     return marks;
   }
@@ -370,14 +866,20 @@
       autoungrabify: true, autounselectify: true, boxSelectionEnabled: false,
       minZoom: 0.01, maxZoom: 4,
       style: [
-        { selector: 'node', style: { shape: 'rectangle', width: 66, height: 66, 'background-opacity': 0,
-          'background-image': 'data(icon)', 'background-fit': 'contain', 'background-image-smoothing': 'yes' } },
-        { selector: 'edge', style: { 'curve-style': 'straight', width: 2, 'line-color': '#81c4ff' } },
+        { selector: 'node', style: { shape: 'data(shape)', width: 'data(w)', height: 'data(h)', 'background-opacity': 0 } },
+        { selector: 'node[icon]', style: { 'background-image': 'data(icon)', 'background-fit': 'contain', 'background-image-smoothing': 'yes' } },
+        { selector: 'edge', style: { 'curve-style': 'straight', width: 2, 'line-color': '#81c4ff',
+          'target-arrow-color': '#81c4ff', 'source-arrow-color': '#81c4ff', 'arrow-scale': 1.25 } },
+        { selector: 'edge.dashed', style: { 'line-style': 'dashed' } },
+        { selector: 'edge.open', style: { 'target-arrow-shape': 'vee' } },
+        { selector: 'edge.triangle', style: { 'target-arrow-shape': 'triangle', 'target-arrow-fill': 'hollow' } },
+        { selector: 'edge.diamond', style: { 'source-arrow-shape': 'diamond' } },
+        { selector: 'edge.hollow', style: { 'source-arrow-fill': 'hollow' } },
         { selector: 'edge[weights]', style: { 'curve-style': 'segments', 'edge-distances': 'node-position',
           'segment-weights': e => e.data('weights'), 'segment-distances': e => e.data('distances') } },
         { selector: 'edge.context', style: { width: 3, 'line-color': '#16d8ff' } },
-        { selector: 'node.context', style: { 'underlay-color': '#2997ff', 'underlay-opacity': 0.2, 'underlay-padding': 3 } },
-        { selector: 'node.chosen', style: { 'border-width': 2, 'border-color': '#16d8ff' } },
+        { selector: 'node.context[icon]', style: { 'underlay-color': '#2997ff', 'underlay-opacity': 0.2, 'underlay-padding': 3 } },
+        { selector: 'node.chosen[icon]', style: { 'border-width': 2, 'border-color': '#16d8ff' } },
         { selector: 'edge.chosen', style: { width: 5, 'line-color': '#f0f5ff' } }
       ]
     });
@@ -425,6 +927,12 @@
     function highlight() {
       const active = model.items.get(selected), related = new Set();
       if (active?.type === 'note') related.add(active.target);
+      if (active?.owner) related.add(active.owner);
+      if (scene.timeline) for (const m of model.messages) {
+        if ([m.id, m.from, m.to].includes(selected)) {
+          related.add(m.id); related.add(m.from); related.add(m.to);
+        }
+      }
       for (const e of scene.edges) {
         const { id, source, target } = e.item;
         if ([id, source, target].includes(selected) || active?.link === id) {
@@ -457,10 +965,21 @@
       showCursor(id !== null);
       if (changed) notify();
     }
+    function findModel(modelId) {
+      live();
+      text(modelId, 'modelId');
+      return entries.filter(item => item.modelId === modelId).map(item => item.id);
+    }
+    function selectModel(modelId) {
+      const matches = findModel(modelId);
+      if (matches.length !== 1) return false;
+      select(matches[0]);
+      return true;
+    }
     function draw() {
       cy.batch(() => { cy.elements().remove(); cy.add(graphElements(scene)); });
       layer.replaceChildren();
-      marks = annotate(layer, scene);
+      marks = model.type === diagramTypes.collaboration ? annotate(layer, scene) : annotateProjection(layer, scene);
       focus = svg(layer, 'rect', { class: 'bmu-focus', rx: 5 });
       heading.textContent = model.title;
       stage.setAttribute('aria-label', model.title);
@@ -469,8 +988,11 @@
       entries.forEach((e, i) => {
         const option = html('div', list, '');
         option.id = prefix + i; option.setAttribute('role', 'option');
-        const desc = e.type === 'message' ? `${e.number} ${e.label}, from ${e.from} to ${e.to}` :
-          e.type === 'link' ? e.source + ' ↔ ' + e.target : scene.labels.get(e.id).lines.join(' ');
+        const desc = e.type === 'message' ? [e.kind, e.number, e.label].filter(Boolean).join(' ') + `, from ${e.from} to ${e.to}` :
+          e.type === 'link' ? e.source + ' ↔ ' + e.target :
+          e.source ? [e.source, e.sourceMultiplicity, e.type === 'association' || e.type === 'communication' ? '↔' : '→',
+                      e.targetMultiplicity, e.target, relationText(e)].filter(Boolean).join(' ') :
+          [e.owner, ...scene.labels.get(e.id).lines].filter(Boolean).join(' ');
         option.textContent = e.type + ' ' + desc;
       });
       cursor = Math.max(0, entries.findIndex(e => e.id === selected));
@@ -479,7 +1001,8 @@
     function update(value) {
       live();
       const next = read(value), plan = layout(next, host.clientWidth);
-      const clear = selected !== null && model.items.get(selected).type !== next.items.get(selected)?.type;
+      const prior = model.items.get(selected), replacement = next.items.get(selected);
+      const clear = selected !== null && (prior.type !== replacement?.type || prior.modelId !== replacement?.modelId);
       if (clear) selected = null;
       model = next; scene = plan; draw();
       if (clear) notify();
@@ -487,10 +1010,14 @@
     cy.on('tap', event => {
       const hit = box(event.position.x, event.position.y, 1, 1);
       const label = [...scene.labels.values()].find(c => intersects(c, hit));
+      const caption = scene.edges.find(e => e.cells.some(c => intersects(c, hit)));
       const target = [...scene.nodes.values(), ...scene.edges].find(o => o.key === event.target.id?.());
-      const line = scene.edges.find(e => e.sections.some(s => (!s.w || !s.h) && intersects(s, hit, 5 / cy.zoom())));
+      const tolerance = 5 / cy.zoom();
+      const line = (scene.timeline || scene.edges).find(e => e.sections.some(s => (!s.w || !s.h) && intersects(s, hit, tolerance)));
+      const frame = scene.boundary;
+      const border = frame && intersects(frame, hit, tolerance) && !intersects(frame, hit, -tolerance) ? frame : null;
       stage.focus({ preventScroll: true });
-      select((label || target || line)?.item.id ?? null);
+      select((label || caption || target || line || border)?.item.id ?? null);
     });
     function keydown(event) {
       if (event.altKey || event.metaKey || event.ctrlKey) return;
@@ -534,7 +1061,7 @@
     });
     observer.observe(stage);
     return Object.freeze({
-      update, select, fit: () => frame(false), reset: () => frame(true),
+      update, select, findModel, selectModel, fit: () => frame(false), reset: () => frame(true),
       on(name, callback) {
         live();
         if (name !== 'select' || typeof callback !== 'function') fail('UNKNOWN_EVENT', 'on');
@@ -548,5 +1075,5 @@
       }
     });
   }
-  window.bmuml = Object.freeze({ version: VERSION, render, BMUmlError });
+  window.bmuml = Object.freeze({ version: VERSION, render, references, BMUmlError });
 })(window, window.cytoscape);
