@@ -2,7 +2,7 @@
 ((window, engine) => {
   'use strict';
 
-  const VERSION = '0.0.0';
+  const VERSION = '0.1.0';
   const roles = ['actor', 'boundary', 'control', 'entity'];
   const en = {
     title: 'Analysis collaboration', fit: 'Fit', reset: 'Reset', zoomIn: 'Zoom in', zoomOut: 'Zoom out',

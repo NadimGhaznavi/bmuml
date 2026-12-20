@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-20 @ 18:28
+
 ### Summary
 
 Architects can explore a BMForge analysis collaboration offline, follow
