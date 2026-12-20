@@ -26,6 +26,11 @@ including multiple instances of one class.
 - Documented the supported notation, host API, BMForge use-case mapping
   and desktop navigation workflow in UC-002.
 
+### Changed
+
+- Extended the release review to cover all eight diagram types and
+  removed obsolete styling from the demo legend.
+
 ## [0.1.0] - 2026-12-20 @ 18:28
 
 ### Summary
