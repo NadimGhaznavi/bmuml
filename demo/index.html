@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BMUml · Collaboration viewer</title>
+  <link rel="stylesheet" href="../bmuml/bmuml.css">
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="../bmuml/vendor/cytoscape-3.34.3.min.js"></script>
+  <script defer src="../bmuml/bmuml.js"></script>
+  <script defer src="scenarios.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+<header>
+  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#16d8ff" stroke-width="2" aria-hidden="true">
+    <path d="M9 11v14h18V11M9 11h18"/><g fill="#111d30"><circle cx="9" cy="10" r="6"/><circle cx="27" cy="10" r="6"/><circle cx="18" cy="25" r="6"/></g>
+  </svg>
+  <strong>BMUml</strong><span id="version"></span><span>Analysis collaboration</span>
+</header>
+<main>
+  <div class="heading">
+    <div><p class="eyebrow">BMForge &nbsp; / &nbsp; UC-001</p><h1>Explore a realization</h1></div>
+    <div class="switch"><button id="simple" aria-pressed="true">Inspect result</button><button id="complex" aria-pressed="false">Compare runs</button></div>
+  </div>
+  <div id="diagram"></div>
+  <div class="legend"><span>── &nbsp;Object link</span><span><b>⟶</b> &nbsp;Message direction</span><span>Shift + arrows to pan · Enter to select · F to fit</span></div>
+  <div class="grid">
+    <section><h2>Message sequence</h2><div id="steps"></div></section>
+    <section aria-live="polite"><h2>Selection</h2><div id="details"></div></section>
+  </div>
+  <details><summary>Lifecycle and input checks</summary>
+    <p>Use a second diagram to try an update, an invalid link or repeated destruction. The main diagram stays active.</p>
+    <div class="actions"><button id="create">Render</button><button id="update">Update</button><button id="invalid">Try invalid link</button><button id="destroy">Destroy</button></div>
+    <p id="status" role="status"></p><div id="second"></div>
+  </details>
+</main>
+</body>
+</html>

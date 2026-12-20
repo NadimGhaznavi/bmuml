@@ -1,0 +1,54 @@
+{
+  "branch": "main",
+  "manager_sha256": "0e1ead314332c700d75514ee20edd21d2b282660a6733da3d9a58f9ccc5a08a0",
+  "repository": "/home/dan/.cache/bmforge-upstream",
+  "schema": 1,
+  "skills": {
+    "bmforge-checkpoint": {
+      "sha256": "d5b36279446da1c2862f3785d914d23ad8fbea5281cbc05f42e550497c8cf166",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.1.0"
+    },
+    "bmforge-constants": {
+      "sha256": "7eac916a813eab7b245b03a3ce6ed7578f138c107f0c4ea7234634f2ba3b3f6d",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.1.0"
+    },
+    "bmforge-credentials": {
+      "sha256": "3e9685dd47a1df65f83cd38357a25dd72833fe73d7f1826343e81ff5df00bb7d",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.2.0"
+    },
+    "bmforge-installation": {
+      "sha256": "2ec31ec9f36547f91d4a44f32a6cd7ec07505c856e129d3094d73d308610e845",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.2.0"
+    },
+    "bmforge-localization": {
+      "sha256": "a9087b3978fbfb881ba2b5ddef3722b19dab07394060abc4315ae77a8c27074b",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.1.0"
+    },
+    "bmforge-project": {
+      "sha256": "3563d0c969071b432900b829d69e44f8907296099831ec8b1f0737e3567c7f0f",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.1.0"
+    },
+    "bmforge-testing": {
+      "sha256": "21a00746e712a8f17f3466615df59317e358f2721dbf4c191c8e490dcec57429",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.2.0"
+    },
+    "bmforge-up-docs": {
+      "sha256": "e85ccbda2fbbfdefbc24c4dbc5611681f4697b5fcd70e5d5092027109cc446d1",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.4.0"
+    },
+    "bmforge-visualization": {
+      "sha256": "1cb3465fd0f0def676af5bbbe2f7ad2c8cd8c10911e3f2c2c1917d9f20dbe147",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.1.0"
+    }
+  },
+  "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4"
+}
