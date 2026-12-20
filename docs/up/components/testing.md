@@ -1,6 +1,6 @@
-# UC-TESTING · Evaluate a collaboration view
+# UC-TESTING · Evaluate the diagram views
 
-[UC-001](../UC-001.md) · [Testing 0.2.0](../../../.agents/skills/bmforge-testing/references/specification.md) · [Graph contract](visualization.md)
+[UC-001](../UC-001.md) · [UC-002](../UC-002.md) · [Testing 0.2.0](../../../.agents/skills/bmforge-testing/references/specification.md) · [Graph contract](visualization.md)
 
 ## Required observations
 
@@ -65,3 +65,51 @@ Use the opening scale to read labels.
 The results cover the standalone library and its example host. Actual
 BMForge trace resolution, screen reader speech and production deployment
 remain untested. The release checkpoint identifies the reviewed commit.
+
+## Model navigation
+
+[UC-002](../UC-002.md) adds the following obligations to UC-001. The
+maintainer runs the [acceptance page](../../../tests/browser.html) against
+the [sample projections](../../../demo/scenarios.js) in desktop Chrome and
+Qt WebEngine. The BMForge integrator owns the live model checks.
+
+| Rule | Case | Procedure and expected observation |
+| --- | --- | --- |
+| V6 · Every type exposes the same two directions | AC-11 | Compare a known model key with the index, selected local ID, event and keyboard option in all eight types. Modify a returned object and check the original. Use two occurrences of one class. A lookup must never guess. Remapping a selected ID clears once. |
+| V7 · Labels and anchors survive a change of pane size | AC-12 | Fit each new example twice at 1280 × 720 and 360 × 640. Compare coordinates and check text bounds. Connect one actor to three goals including the middle one. |
+| V8 · An architect can distinguish a goal, role, system and analysis responsibility | AC-13 | Pick the system title and frame, a goal, an inclusion, a class, its operation and an association. Replace an inclusion with an extension. Observe each identity and the member's owner. |
+| V9 · A step can be followed into design | AC-14 | Use out-of-order number strings, a signal, a self-call and a reverse reply. Inspect time order and the destination. Pick a class attribute and verify the multiplicities on a composition. |
+| V10 · Choices and physical placement remain identifiable | AC-15 | Pick the negative guard, a provided interface, a node and a deployment arrow. Verify the alternative destination and which node receives which artifact. |
+| V11 · Invalid updates leave the last model usable | AC-16 | Submit one defect per projection, including a member with its owner's ID and a flow out of a final node. Check the diagnostic in both indexing and update, then compare the diagram, selection events and model lookup. Use a markup-like label and an opaque key. |
+
+### Desktop procedure
+
+Open the [example host](../../../demo/index.html) offline. From *Inspect
+result*, choose the sequence occurrence, then its collaboration message.
+Look up *Test Result* and select the prior and latest instances separately.
+Follow the result into the design, the reader interface into components,
+and the client into deployment. Follow *Show outcome* to the activity
+and its analysis operation. Inspect *Archive run* for the no-diagram case.
+Check keyboard selection and Tab exit, pointer selection, wheel zoom,
+dragging and an invalid update on a second diagram.
+
+### Iteration evidence
+
+The working tree based on `eb0d9f8` on `feat/maint-0.1.1` was exercised
+after a temporary install and upgrade. The demo and checks ran beside the
+installed payload. The library version remains the last published version.
+
+| Linux environment | Observation |
+| --- | --- |
+| Chrome 159.0.8154.112, offline, 1× and 2× | AC-01 through AC-16 passed at both scales. The desktop procedure and view switching at 1280 and 1680 pixels passed with no console errors or remote requests. |
+| Qt WebEngine 6.12.0, offscreen, local base URL | AC-01 through AC-16 passed. The offscreen platform issued GPU initialization warnings. No external requests were observed. |
+| Python 3.13.5 | All eight disposable installation tests passed. The Cytoscape.js and license hashes match the pin. |
+
+A shared actor with an odd number of goals exposed a blocked association
+when the system title occupied the incoming path in a narrow pane. Moving
+the title to the opposite side cleared the path. AC-12 covers three goals.
+Additional checks covered one through ten, cycles and parallel relationships.
+
+These observations cover the example model and local browser runtimes.
+Live BMForge record resolution and screen reader speech remain unverified.
+No release review or production deployment was performed.

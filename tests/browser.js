@@ -33,6 +33,179 @@ function clickAt([clientX, clientY]) {
     canvas.dispatchEvent(new MouseEvent(type, { view: window, clientX, clientY, bubbles: true, button: 0, buttons: type === 'mousedown' ? 1 : 0 }));
   }
 }
+// A diagram occurrence and its model record have different identities.
+async function projections(diagram) {
+  const cases = [
+    [useCases, 10, 'UC-1', 'inspect', 'use-case', 'Inspect result'],
+    [analysis, 8, 'STEP-Show', 'display', 'operation', 'Show outcome'],
+    [sequence, 9, 'STEP-Find', 'request', 'message', 'Find result'],
+    [design, 9, 'IF-Read', 'reader', 'class', 'ResultReader'],
+    [activity, 12, 'STEP-Missing', 'explain', 'action', 'Report missing result'],
+    [component, 5, 'C-Viewer', 'viewer', 'component', 'Review client'],
+    [deployment, 7, 'C-Viewer', 'client', 'artifact', 'Review client'],
+    [simple, 11, 'STEP-Find', 'M2', 'message', 'Find result']
+  ];
+  const changes = [];
+  const off = diagram.on('select', item => changes.push(item));
+  for (const [view, count, modelId, id, type, caption] of cases) {
+    const original = JSON.stringify(view);
+    const ref = bmuml.references(freeze(view)).find(r => r.modelId === modelId);
+    check(ref.id === id && ref.type === type, 'index ' + view.type);
+    ref.modelId = 'changed';
+    diagram.update(view);
+    diagram.select(null);
+    check(all('[role=option]').length === count, 'all keyboard options ' + view.type);
+    const before = changes.length;
+    check(diagram.selectModel(modelId), 'model lookup ' + view.type);
+    const selected = changes.at(-1);
+    check(selected.id === id && selected.modelId === modelId && selected.type === type, 'event ' + view.type);
+    check(get('[aria-selected=true]').textContent.includes(caption), 'accessible selection ' + view.type);
+    selected.modelId = 'changed';
+    check(diagram.selectModel(modelId) && changes.length === before + 1, 'detached and silent ' + view.type);
+    check(!diagram.selectModel('unknown') && changes.length === before + 1, 'missing preserves ' + view.type);
+    press('Escape'); press('Enter');
+    check(changes.at(-1).modelId === modelId, 'keyboard round trip ' + view.type);
+    check(JSON.stringify(view) === original, 'private copy ' + view.type);
+  }
+  diagram.update(complex);
+  diagram.select('M2');
+  const count = changes.length, prior = viewport();
+  check(diagram.findModel('AC-Result').join() === 'e,prior', 'both occurrences in input order');
+  check(!diagram.selectModel('AC-Result') && changes.length === count && prior === viewport(), 'no guessing');
+  diagram.select('prior');
+  check(changes.at(-1).modelId === 'AC-Result', 'disambiguate by local ID');
+  const remapped = structuredClone(complex);
+  remapped.participants.at(-1).modelId = 'different class';
+  diagram.update(remapped);
+  check(changes.length === count + 2 && changes.at(-1) === null && !get('[aria-selected=true]'), 'clear remapped identity');
+  check(diagram.findModel('AC-Result').join() === 'e', 'new reverse index');
+  pass('AC-11 Model navigation across eight diagram types and repeated occurrences');
+
+  for (const width of [360, 1280]) {
+    a.style.width = width + 'px'; a.style.height = width === 360 ? '640px' : '720px';
+    await frame();
+    const sharedActor = {
+      ...useCases, actors: [useCases.actors[0]],
+      relationships: useCases.useCases.map(c => ({ id: 'starts-' + c.id, type: 'association', source: 'architect', target: c.id }))
+    };
+    diagram.update(sharedActor);
+    check(all('[data-kind=association]').length === 3, 'one actor reaches the middle goal at ' + width);
+    if (width === 360) {
+      const title = get('[data-kind=subject] text').getBoundingClientRect();
+      check(all('[data-kind=use-case] ellipse').every(el => el.getBoundingClientRect().bottom < title.top),
+            'subject title clear of incoming associations');
+    }
+    for (const [view] of cases.slice(0, -1)) {
+      diagram.update(view); diagram.fit();
+      const bounds = get('.bmu-stage').getBoundingClientRect();
+      const boxes = all('[data-kind] text').map(t => t.getBoundingClientRect());
+      for (const [i, r] of boxes.entries()) {
+        check(r.left >= bounds.left - 1 && r.right <= bounds.right + 1 && r.top >= bounds.top - 1 &&
+              r.bottom <= bounds.bottom + 1, 'text fits ' + view.type + ' at ' + width);
+        for (const q of boxes.slice(i + 1)) {
+          check(r.right <= q.left || q.right <= r.left || r.bottom <= q.top || q.bottom <= r.top,
+                'text overlap ' + view.type + ' at ' + width);
+        }
+      }
+      const first = get('svg').innerHTML;
+      diagram.update(view); diagram.fit();
+      check(first === get('svg').innerHTML, 'repeatable ' + view.type + ' at ' + width);
+    }
+  }
+  pass('AC-12 Fitted, repeatable projections with separate text bounds at both host sizes');
+
+  async function show(view) {
+    diagram.update(view); diagram.fit(); await frame();
+  }
+  function pick(selector, id, index = 0) {
+    clickAt(center(all(selector)[index]));
+    check(changes.at(-1)?.id === id, 'pick ' + id + ' got ' + changes.at(-1)?.id);
+  }
+  await show(useCases);
+  check(!get('[data-kind=actor] text').hasAttribute('text-decoration'), 'actor role, not an instance');
+  check(all('[data-kind=use-case] ellipse').length === 3 && all('[data-kind=include] text').length === 2, 'goal notation');
+  pick('[data-kind=subject] text', 'system');
+  pick('[data-kind=use-case] ellipse', 'inspect');
+  const border = get('[data-kind=subject] rect').getBoundingClientRect();
+  clickAt([border.right, border.top + border.height / 2]);
+  check(changes.at(-1)?.modelId === 'SYS', 'system boundary opens its model record');
+  pick('[data-kind=include] text', 'reads');
+  check(changes.at(-1).target === 'find' && changes.at(-1).modelId === undefined, 'unmapped directed edge');
+  const extended = structuredClone(useCases);
+  extended.relationships[2].type = 'extend';
+  extended.relationships[2].modelId = 'relation/1';
+  diagram.update(extended);
+  check(get('[data-kind=extend]').textContent === '«extend»' && diagram.selectModel('relation/1'), 'extension relationship');
+  await show(analysis);
+  check(all('[data-kind=class] text').every((t, i) => t.textContent.startsWith(['«boundary»','«control»','«entity»'][i])), 'roles');
+  pick('[data-kind=class] text', 'review');
+  pick('[data-kind=operation] text', 'display');
+  check(changes.at(-1).owner === 'review' && get('[data-kind=class]').classList.contains('bmu-near'), 'member context');
+  pick('[data-kind=association] text', 'asks');
+  check(changes.at(-1).modelId === 'R-Query', 'relationship identity');
+  pass('AC-13 Use cases, subject, extensions, analysis classes and member selection');
+
+  const messages = [
+    { id: 'first', from: 'ui', to: 'lookup', number: '1.10', label: 'Begin', kind: 'signal' },
+    { id: 'nested', from: 'lookup', to: 'lookup', number: '1.2', label: 'Validate' },
+    { id: 'last', from: 'lookup', to: 'ui', label: 'End', kind: 'reply' }
+  ];
+  await show({ ...sequence, messages });
+  const arrows = all('[data-kind=message]');
+  check(arrows.map(g => g.textContent).join() === '1.10: Begin,1.2: Validate,End', 'time order');
+  check(arrows[1].querySelector('path').getAttribute('d').includes('v28H'), 'self call returns to lifeline');
+  check(arrows[2].querySelector('path').getAttribute('stroke-dasharray') !== 'none', 'dashed reply');
+  pick('[data-kind=message] text', 'nested', 1);
+  pick('[data-kind=message] path', 'last', 4);
+  check(changes.at(-1).to === 'ui' && changes.at(-1).kind === 'reply', 'reverse message');
+  await show(design);
+  pick('[data-kind=attribute] text', 'run');
+  check(get('[data-kind=association]').textContent.includes('0..1'), 'association multiplicity');
+  const relation = { id: 'part', type: 'composition', source: 'service', target: 'record', sourceMultiplicity: '1', targetMultiplicity: '*' };
+  diagram.update({ ...design, relationships: [relation] });
+  check(get('[data-kind=composition]').textContent === '1*', 'both multiplicities');
+  pass('AC-14 Ordered signals, self calls, replies and design class compartments');
+
+  await show(activity);
+  pick('[data-kind=flow] text', 'no', 1);
+  check(changes.at(-1).guard === 'no' && changes.at(-1).target === 'explain', 'guarded alternative');
+  await show(component);
+  pick('[data-kind=interface] text', 'contract');
+  check(changes.at(-1).modelId === 'IF-Read', 'provided interface');
+  await show(deployment);
+  pick('[data-kind=node] text', 'desktop');
+  pick('[data-kind=deploy] text', 'publish', 1);
+  check(changes.at(-1).source === 'server' && changes.at(-1).target === 'store', 'deployment direction');
+  pass('AC-15 Decisions, interfaces, nodes and deployed artifacts');
+
+  const unsafe = structuredClone(design);
+  unsafe.classes[0].operations[0].label = '<img src=x>';
+  unsafe.classes[0].operations[0].modelId = 'id / "[]#';
+  diagram.update(unsafe);
+  check(diagram.selectModel('id / "[]#') && !get('img') && get('svg').textContent.includes('<img src=x>'), 'inert member');
+  const initial = get('svg').innerHTML, events = changes.length;
+  for (const [view, code, change] of [
+    [useCases, 'INVALID_RELATION', v => v.relationships[2].source = 'architect'],
+    [useCases, 'INVALID_TEXT', v => v.subject.modelId = ' '],
+    [analysis, 'UNSUPPORTED_TYPE', v => v.classes[0].stereotype = 'participant'],
+    [sequence, 'MISSING_ENDPOINT', v => v.messages[0].to = 'absent'],
+    [sequence, 'UNSUPPORTED_TYPE', v => v.messages[0].kind = 'unknown'],
+    [design, 'DUPLICATE_ID', v => v.classes[0].operations[0].id = 'service'],
+    [design, 'MISSING_ENDPOINT', v => v.relationships[0].target = 'lookup'],
+    [activity, 'INVALID_RELATION', v => v.flows[0].source = 'end'],
+    [component, 'UNSUPPORTED_TYPE', v => v.relationships[0].type = 'deploy'],
+    [deployment, 'INVALID_RELATION', v => v.relationships[1].target = 'server']
+  ]) {
+    const invalid = structuredClone(view); change(invalid);
+    rejects(code, () => diagram.update(invalid));
+    rejects(code, () => bmuml.references(invalid));
+    check(get('svg').innerHTML === initial && changes.length === events && diagram.findModel('id / "[]#')[0] === 'lookup',
+          'atomic rejection ' + view.type);
+  }
+  off();
+  pass('AC-16 Invalid projections preserve the diagram, selection and model lookup');
+}
+
 async function run() {
   const original = JSON.stringify(simple);
   const diagram = bmuml.render('#a', freeze(simple));
@@ -153,11 +326,13 @@ async function run() {
   check(!get('b') && get('svg').textContent.includes('<b>literal</b>'), 'inert input');
   check(JSON.stringify(simple) === original, 'model unchanged');
   pass('AC-08 Inert text and frozen input');
+  await projections(diagram);
   const other = bmuml.render(b, simple);
   let otherEvents = 0;
   other.on('select', () => otherEvents++); other.select('a');
   diagram.destroy(); diagram.destroy();
   rejects('DESTROYED', () => diagram.fit());
+  rejects('DESTROYED', () => diagram.findModel('UC-1'));
   for (let i = 0; i < 50; i++) {
     const d = bmuml.render(a, simple); let n = 0;
     d.on('select', () => n++); d.update(complex); d.select('M1'); d.update(simple);

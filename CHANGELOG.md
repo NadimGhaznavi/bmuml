@@ -2,6 +2,35 @@
 
 ## [Unreleased]
 
+### Summary
+
+Architects can explore eight kinds of UML diagram offline. They can follow
+a selection to a USDP record and find every occurrence of that record,
+including multiple instances of one class.
+
+### Added
+
+- Added use-case diagrams with actors, a system boundary, associations,
+  inclusion, extension and generalization.
+- Added analysis classes with boundary, control and entity roles, ordered
+  sequence messages, and design classes with selectable members.
+- Added activity diagrams with guarded flows, component diagrams with
+  interfaces and deployment diagrams with nodes and artifacts.
+- Connected the offline examples through one browsable sample model with
+  direct links to each diagram occurrence and a way back to the selected record.
+- Added optional model IDs to selection events, a reference list for
+  unopened views and lookup by model ID. Missing or ambiguous matches
+  leave the selection intact.
+- Extended the offline acceptance page to check all diagram types, shared
+  actors, repeated records and rejected updates at two pane sizes.
+- Documented the supported notation, host API, BMForge use-case mapping
+  and desktop navigation workflow in UC-002.
+
+### Changed
+
+- Extended the release review to cover all eight diagram types and
+  removed obsolete styling from the demo legend.
+
 ## [0.1.0] - 2026-12-20 @ 18:28
 
 ### Summary

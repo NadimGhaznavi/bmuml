@@ -2,12 +2,17 @@
 
 [Project overview](../../README.md) · [USDP guide](../../.agents/skills/bmforge-up-docs/references/usdp.md)
 
-## Application goal
+## Application goals
+
+[UC-002 · Follow a model record across diagrams](UC-002.md) covers the
+desktop workflow from use cases through analysis, design, components and
+deployment. Every view shares the same [model navigation contract](../../README.md#model-navigation).
 
 [UC-001 · Explore a use-case realization](UC-001.md) follows an architect
 from selecting a scenario through identifying the exact message behind an
 arrow. The [review packet](review/BMUml-UC-001-review.pdf) and
 [notation specimen](review/BMUml-notation.pdf) capture the initial proposal.
+
 Run the [demo](../../demo/index.html) and [browser checks](../../tests/browser.html)
 locally. The example model is illustrative. BMForge owns the actual model.
 

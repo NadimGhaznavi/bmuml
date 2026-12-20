@@ -1,8 +1,40 @@
-# UC-CHECKPOINT · Review the first BMUml candidate
+# UC-CHECKPOINT · Review BMUml releases
 
 [Scenarios](../README.md) · [Checkpoint 0.1.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
-## Scope and decision
+## 1.0.0 Red
+
+Review the full change from `v0.1.0` to the clean feature commit identified
+by the local release checkpoint. [UC-002](../UC-002.md) adds seven views
+and model navigation. [UC-001](../UC-001.md) retains the collaboration
+contract. Both use the same validation, selection and camera controls.
+Keep separate layout rules for object links, structural relationships
+and ordered lifelines. Each has different routing and hit targets.
+
+The demo now supplies each legend as plain text. Removed the obsolete
+style for its former arrow markup. The host still owns model data and
+destination choices. The [installation payload](installation.md), nine
+pins, vendor bytes, license and empty credentials declaration are unchanged.
+No new runtime or service is required.
+
+### Candidate evidence
+
+On Linux, the feature build at `1ede857` passed Q1 through Q5 below.
+The [acceptance plan](testing.md#model-navigation) extends the original
+ten cases to sixteen. All passed on a temporary install and upgrade
+in offline Chrome 159 at 1× and 2× and Qt WebEngine 6.12.0. Desktop
+navigation and all eight Python lifecycle tests passed. The isolated
+1.0.0 rehearsal rejected invalid and changed candidates before merge
+and verified the annotated tag, versions, codename and branch tips.
+
+Repeat Q1 through Q5 after cleanup. Only the local checkpoint records
+the final reviewed commit. Verify the published Git refs separately.
+Live BMForge model integration, screen reader speech and production
+deployment remain outside this standalone library review.
+
+## 0.1.0 QBlue
+
+### Scope and decision
 
 The first review starts at the initial repository commit `a2373c1`. Inspect
 the whole candidate, including the scaffold, [UC-001](../UC-001.md),
@@ -11,7 +43,7 @@ the whole candidate, including the scaffold, [UC-001](../UC-001.md),
 separately in the local release checkpoint after a successful review.
 The scope ends at the independently usable browser library.
 
-## Review findings
+### Review findings
 
 - Retain the shared guides in each skill. Each pin must work offline.
   The distribution needs its own byte-identical copies of the pinned engine and license.
@@ -34,11 +66,11 @@ The scope ends at the independently usable browser library.
 | --- | --- |
 | Q1 · Project | Parse the project Python files, check executable shell scripts with `bash -n`, verify the empty credential declaration and check CMDB metadata for BMUml. Inspect the unreleased summary. |
 | Q2 · Provenance | Verify all pins with the project manager. Compare the seven original entries with `140375f`, the two additions with the source snapshot and the engine and license with their hashes. Alter a disposable copy of the engine and require a pin mismatch. |
-| Q3 · Review material | Resolve repository links. Inspect the nine-page review and one-page specimen for consistent example names and directions. Match all ten acceptance IDs to the test plan. |
+| Q3 · Review material | Resolve repository links. Check example names and directions in the original review and specimen. Match the original ten cases and all subsequent acceptance IDs to the current plan and executable checks. |
 | Q4 · Publication | Rehearse the actual release script in an isolated Git repository with a local bare remote. Missing, invalid, iteration-only and stale records must block release. Advance the reviewed tip during confirmation and require rejection before merge. Verify a fresh fixture review permits the expected metadata, annotated tag, matching main and dev tips, and clean next branch. |
-| Q5 · Library | Run the [browser and lifecycle checks](testing.md) on both scenarios. Verify a temporary installed copy in Chrome and Qt WebEngine without the source tree. Inspect original symbols, direction, narrow layout and interactive selection. |
+| Q5 · Library | Run the [browser and lifecycle checks](testing.md) across all supported views. Verify a temporary installed copy in Chrome and Qt WebEngine without the source tree. Inspect symbols, direction, layout and desktop navigation. |
 
-## Evidence boundaries
+## First release evidence boundaries
 
 The pre-commit checks passed Q1 through Q5 on Linux with Git 2.47.3 and
 Python 3.13.5. Q4 used a disposable remote. Repeat the review for the
