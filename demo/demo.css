@@ -4,7 +4,7 @@ header {display:flex; align-items:center; gap:12px; padding:15px max(4vw,16px); 
 header strong {font-size:21px; letter-spacing:-.5px}
 header span:last-child {margin-left:auto; color:#b0bfd5; font-size:14px}
 #version,.tag {color:#81c4ff;font:13px ui-monospace,monospace}
-main {width:min(1320px,92%);margin:32px auto 64px}
+main {width:min(1320px,92%);margin:26px auto 64px}
 .heading,.legend,.actions,.switch {display:flex;align-items:center; gap:10px;flex-wrap:wrap}
 .heading {justify-content:space-between;margin-bottom:22px}
 h1,h2,p {margin:0}
@@ -12,29 +12,37 @@ h1 {font-size:clamp(25px,3vw,34px);letter-spacing:-1px;line-height:1.25}
 .eyebrow {color:#81c4ff;font-weight:650;letter-spacing:1.5px;text-transform:uppercase;font-size:12px;margin-bottom:8px}
 .switch {gap:3px; background:#111d30;border-radius:10px;padding:4px;border:1px solid #304461}
 button,summary {cursor:pointer; color:inherit;font:inherit}
-button {background:transparent;border:0;text-align:left;padding:8px 14px;border-radius:7px}
+button {background:transparent;border:0;text-align:left;padding:8px 11px;border-radius:7px}
 button:hover,.actions button {background:#1a304d}
 button[aria-pressed=true] {background:#164473;box-shadow:inset 0 0 0 1px #2997ff}
 :focus-visible {outline:2px solid #16d8ff}
 #diagram,#second:not(:empty),section,details {border:1px solid #304461; border-radius:12px; overflow:hidden;background:#111d30}
-#diagram {height:clamp(340px,44vh,520px)}
+#diagram {height:clamp(460px,57vh,640px)}
 #diagram.large {height:clamp(510px,63vh,720px)}
 #second {height:440px}
 #second:empty {height:1px}
 .legend {color:#b0bfd5;font-size:13px;margin:12px 3px 22px; gap:18px}
 .legend b {color:#16d8ff;font-size:18px}
 .legend span:last-child {margin-left:auto}
-.grid {display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+.grid {display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start;margin-bottom:18px}
 h2 {font-size:16px; font-weight:600;padding:14px 20px;border-bottom:1px solid #304461}
-#steps {padding:8px}
-#steps button {display:grid;grid-template-columns:60px 1fr 1.3fr;align-items:center;width:100%;gap:6px}
+.inspector label {display:block;padding:14px 18px 6px;color:#b0bfd5;font-size:13px}
+#record {font:inherit;margin:0 18px;width:calc(100% - 36px);background:#0d1626;padding:8px;color:inherit;border:1px solid #486080;border-radius:6px}
+#selected:not(:empty) {margin:14px 18px 0;color:#b0bfd5;font-size:13px}
+#selected button {display:block;padding:0;color:#81c4ff;text-decoration:underline}
+#destinations:not(:empty) {border-top:1px solid #304461;padding:14px 18px}
+#destinations button {display:block;width:100%;margin-top:4px;color:#a7dbff}
+#destinations button::after {content:"→";float:right}
+#destinations button[aria-pressed=true]::after {content:"✓"}
+#steps {padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:3px 14px}
+#steps button {display:grid;grid-template-columns:96px 1fr auto;align-items:center;width:100%;gap:6px}
 #steps small {color:#b0bfd5; text-align:right}
 #details,details {padding:20px}
 #details strong {display:block;margin:7px 0;font-size:19px}
 p {color:#b0bfd5}
 details {margin-top:20px}
 details p {margin:14px 0}
-@media(max-width:850px){
+@media(max-width:980px){
   main{width:96%;margin-top:20px}
   .grid {grid-template-columns:1fr}
   #diagram,#diagram.large{height:76vh;min-height:570px}

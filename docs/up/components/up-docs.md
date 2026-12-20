@@ -8,6 +8,10 @@ on M4 through the [renderer](../../../bmuml/bmuml.js) to the
 check the selection contract. Use the same route in reverse to identify
 which scenarios a change affects.
 
+For [UC-002](../UC-002.md), follow the same message through its model ID
+to the sequence view and the analysis operation. [AC-11](testing.md#model-navigation)
+checks the shared contract in both directions.
+
 The original PDFs capture the design review. Maintain current decisions
 in the editable scenario and record observations per target in the
 [release review](checkpoint.md). Keep links relative for offline use.
