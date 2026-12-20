@@ -1,0 +1,208 @@
+---
+title: Unified Process Documentation
+lang: en
+locale: en-US
+language_name: English
+translation_key: bmforge-component-up-docs
+component_id: "bmforge.up-docs"
+spec_version: "0.4.0"
+spec_status: "draft"
+---
+
+**Start with the outcome someone depends on.** A reviewer should be able to
+follow one use case to the files and checks that realize it. Starting with a
+changed file, a developer should be able to recover the same intended outcome
+and see which decisions are still open.
+
+`bmforge-up-docs` is a core skill for new applications. The project owns
+its Markdown and editable diagrams. The skill supplies a convention, starter
+pages and a worked example. All are available offline.
+
+## USDP for agents
+
+Every project skill includes `references/usdp.md`. Follow the skill's
+link to the relevant workflow or term. The guide introduces the five
+core workflows, follows a scheduling decision through a late edit and
+explains how to hand over an unfinished investigation. Its links stay
+within the file. The diagrams are editable text with prose explanations.
+
+Use the guide in the selected pin. It works in an application with a
+single optional skill, without a documentation scaffold or source checkout.
+An update to shared guidance reaches a project through deliberate pin
+adoption. Keep application decisions and observations in the project.
+
+## One scenario per review
+
+Choose a goal or risk for the iteration. The Unified Software Development
+Process (USDP) describes the work by role. A role can pass between a human
+and an agent without changing the required outcome. The project decides
+who has authority to approve intent, accept risk or authorize an operation.
+Hand over the scenario ID, decision source, evidence and next open question.
+Cover the relevant parts of the following views together. The headings
+help the reader navigate a scenario without adding approval stages.
+
+| View | What the reviewer needs | Where to go next |
+| --- | --- | --- |
+| Use case | A stable ID, actor, boundary, trigger, success outcome and important alternate or failure flow. Cite the decision or mark the goal proposed or inferred. | The responsibilities that realize this outcome. |
+| Analysis | Domain concepts, rules, participants and their collaboration, independent of implementation technology. | The design decisions that assign those responsibilities. |
+| Design | Activities, interfaces, entities, state ownership, interactions and failure semantics. Explain consequential choices with an editable UML sequence or class diagram. | The actual program, configuration or deployment files. |
+| Implementation | Relative links to the owning files, with stable symbols where useful. Mark missing work explicitly. | Where those artifacts run or are installed. |
+| Deployment | The versioned artifact, its destination, configuration source and evidence of the active version. Distinguish planned and observed state. | The checks for each outcome in that environment. |
+| Acceptance | Inputs, expected observations, tests or procedures and the actual result against a named revision or working tree. | The use case and remaining discrepancies. |
+
+Use a short section or shared page for common behaviour. Several use cases
+can rely on one component. A small fix may need only a corrected link and
+a test result. Avoid a page per class, line-number dependencies or a second
+copy of the source. Keep each diagram scoped to the decision under review.
+Retain a readable text account so reviewing a scenario needs no renderer.
+Group implementation and deployment links under **Artifacts**. For a large
+system, use a subsystem index and the project's namespaces to drill down.
+Show an external library at its interface unless an internal decision or
+risk matters to the scenario.
+
+## Where the documentation lives
+
+| Path in a project | Ownership and purpose |
+| --- | --- |
+| `docs/up/README.md` | Project index of actor goals and a link to the component directory. |
+| `docs/up/components/<slug>.md` | Editable scenario for a selected capability, including its pin and local references. |
+| `docs/up/<stable-id>.md` | Project-specific use case and realization. Retain established IDs when present. |
+| `.agents/skills/<skill>/assets/up.md` | Pinned starter owned by that skill. Links are relative to the destination under `docs/up/components/`. |
+| `.agents/skills/bmforge-up-docs/` | Pinned specification, index, application scenario template and worked example. |
+
+`init` copies only the selected scenarios, including the core set. It links
+the release and credential files it creates. Installation stubs and selected
+skills are **unverified**. On a bootstrapped project, `add` creates pages
+for new selections and refuses collisions. A new skill needs its own
+`assets/up.md` describing a real scenario, collaborators, decisions,
+acceptance cases and the artifacts to locate. The manager substitutes
+`__SPEC_VERSION__` from that skill's pin.
+
+Existing applications may explicitly attach or add `bmforge-up-docs`.
+In attached repositories, `attach` and `add` change only the selected pins
+and management files. With authorization to create documentation, run
+the following from the project root.
+
+```sh
+python3 .agents/bmforge/manage.py docs --project .
+```
+
+This reads the installed bundles and creates only missing pages. It needs
+no upstream checkout. Review existing files before integrating changes.
+Pin upgrades require separate approval. The offline checks cover the
+templates, while project-owned copies remain editable. Keep documentation
+in source control independently of release, site publication and deployment.
+
+## How to run an iteration
+
+1. **Start from intent.** Read the index and the affected scenario. Record the
+   actor's goal and the source of the requirement. If intent is unresolved,
+   label the proposal. Keep design discussion read-only until authorized.
+2. **Realize the scenario.** Describe the collaboration, then the concrete
+   design and its alternatives. During authorized implementation, link the
+   actual code, configuration, schema, deployment inputs and tests that matter.
+   Never link a reference snapshot as if it were the project's implementation.
+3. **Walk back from evidence.** Search the documentation for the changed
+   repository path or owning symbol. Follow the page back to the responsible
+   design, analysis and use case. For existing code with no trace, reconstruct
+   the observed path and label inferred intent. Link shared pages in both
+   directions. Do not edit application code merely to add backlinks.
+4. **Compare and review.** Keep the approved rule intact when implementation
+   differs. Identify missing behaviour, unexpected features, stale links and
+   untested paths. Present the smallest useful diagram, evidence and decisions
+   to the architect. Change approved intent only following an explicit decision.
+
+For example, if a dispatcher's edit must be rejected after departure,
+a disabled button alone cannot demonstrate the rule. Trace the write path
+and check what happens when the driver leaves after the editor opens.
+The pinned `references/example.md` illustrates the resulting interaction
+and the gap to report. Label planned tests, executed tests and verified
+deployments separately. Never copy credentials or private production
+evidence into a scenario.
+
+## Test from the use case
+
+The test designer states the input, initial state, expected outcome and
+what must stay unchanged. Derive these from the actor's goal and the
+exception flow. An existing test may encode the very defect under review.
+Choose a procedure that can distinguish the outcomes. Link the executable
+test and fixtures when automated. One procedure can serve several cases.
+
+The tester records what happened, on which revision and in which environment.
+Keep the expectation independent of the run. A skipped or unavailable check
+leaves an open question. When tests overlap, identify the distinct outcome
+or risk each protects before proposing consolidation. Retire a case only
+when its obligation is removed by decision or demonstrably covered elsewhere.
+
+## Release review
+
+Review the candidate against the previous release or the initial approved
+scope. Use the project's existing review record or link a short note from
+the affected scenarios. Keep the record with the project.
+
+Require the full release checkpoint from `bmforge-checkpoint`
+for the same candidate. Reuse its findings, repairs and rerun results.
+An optional iteration checkpoint cannot satisfy this requirement. If the
+checkpoint is missing or blocked, report the gap and withhold readiness.
+In an attached project obtain permission before adding any missing skill.
+
+1. Start from the release goals and follow each changed outcome to its test.
+   Walk the change set back through implementation, deployment inputs and
+   shared components. Include removed paths and changes to tests themselves.
+   Identify other scenarios that use the same rule or artifact.
+2. Reconcile each affected view. Update stale links and decisions. Group
+   unchanged views with a reason. Flag unexplained code, missing coverage
+   and competing implementations of a shared rule for review. Record
+   which evidence is current, contradicted or still unknown.
+3. Compare observed results to the original expectations. Route a gap to
+   the responsible role for clarification, a design or implementation fix,
+   or a test correction. Recheck after a change. Identify any unresolved
+   risk, the decision required and who may accept it. Never claim readiness
+   from an incomplete review.
+4. Separate the candidate, the published revision and each deployment.
+   After authorized deployment, compare the intended target with the
+   observed version and configuration identity. Link operational evidence
+   such as a CMDB record where available. A rehearsal proves only the
+   environment exercised. Feed discrepancies back to the same scenario.
+
+For a small change a single row can capture the goal, revision, affected
+views, expected and actual observations, and disposition. Avoid copying
+unchanged pages into a release report.
+
+## Approved runtime modules
+
+None. This is a documentation standard. No runtime marker, Sphinx build,
+database, renderer, site, validator or application package is required.
+The lock records skill provenance. Runtime components retain their own
+specification markers.
+
+## Acceptance checks
+
+- Follow the workflow and glossary links in every delivered skill. Check
+  the guide after attaching a single optional skill and disconnecting the
+  source. Local verification must detect edits to that copy.
+- Give a reviewer a new scenario using only the project and its pin.
+  Recover the agreed outcome, explain a design consequence and identify
+  the observation still needed. Check that the example stays fictional.
+- Bootstrap with and without optional components. Confirm the index, selected
+  pages, correct versions and resolvable links. Check new selections separately.
+- Attach to an existing project. Verify that only explicit documentation
+  adoption creates pages and repeating it preserves local decisions.
+- Change an upstream starter. The manager should report the change without
+  replacing a pin or project page. Editing the project copy must leave pin
+  verification clean. Reject a modified pinned template.
+- For a real iteration, follow one success and one exception to the evidence
+  and trace a changed artifact back to intent. Report missing links or gaps.
+  A passing installation test cannot validate an application's specification.
+- Review a shared artifact change. Identify all affected scenarios, explain
+  unchanged views and trace a failed or unavailable check to a decision.
+  Confirm that a successful rehearsal leaves live deployment unverified.
+- Review a candidate with only an iteration checkpoint or a pass from an
+  earlier commit. Keep release readiness open until the full review and
+  required checks cover the actual candidate.
+
+## Method
+
+BMForge adapts USDP for collaboration between an architect and agents.
+The [local guide](#usdp-for-agents) supplies the vocabulary. The file
+layout, class responsibilities and starter format are BMForge conventions.
