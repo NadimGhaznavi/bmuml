@@ -1,24 +1,18 @@
-# Project scenarios
+# BMUml scenarios
 
-Start with a user or operator goal. Follow its analysis and design to the
-files and checks that realize it. To work backwards, search this directory
-for a file path or symbol, then read the use case on the matching page.
+[Project overview](../../README.md) · [USDP guide](../../.agents/skills/bmforge-up-docs/references/usdp.md)
 
-Use [USDP for agents](../../.agents/skills/bmforge-up-docs/references/usdp.md)
-to choose a workflow or look up a term while reviewing a scenario.
+## Application goal
 
-## Application goals
-
-Add one link per goal here, with the actor, expected outcome and review
-state. Group minor variations under the same goal. Keep open decisions
-beside the affected scenario.
+[UC-001 · Explore a use-case realization](UC-001.md) follows an architect
+from selecting a scenario through identifying the exact message behind an
+arrow. The [review packet](review/BMUml-UC-001-review.pdf) and
+[notation specimen](review/BMUml-notation.pdf) capture the initial proposal.
+The example does not establish BMForge analysis classes.
 
 ## Shared capabilities
 
-[Component scenarios](components/) describe the selected capabilities.
-A starter records an expected behaviour for review. It proves neither
-implementation nor deployment. Link these pages from application scenarios
-and add a return link to each contributing component page.
-
-Use repository-relative Markdown links. Check both directions when files
-move. Keep the decision source, observation and acceptance result distinct.
+- [Visualization](components/visualization.md) records the graph dependency, presentation rules and source files.
+- [Testing](components/testing.md) maps the goal and failure paths to required observations.
+- [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
+- [Other component scenarios](components/) describe the project conventions. Pages marked as starters remain unverified.

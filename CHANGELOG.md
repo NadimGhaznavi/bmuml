@@ -4,10 +4,14 @@
 
 ### Summary
 
-BMUml contributors can now use the same seven BMForge core skills offline.
+Architects can review how BMUml will present an analysis collaboration in
+BMForge, including how to distinguish messages traveling over the same link.
 
 ### Added
 
-- Pinned the core skills and project manager to BMForge 0.32.0.
-- Added project instructions, version constants, scenario guides, an empty credentials declaration and release scripts. Deployment remains disabled.
-
+- Pinned seven core skills plus visualization and testing from BMForge 0.32.0.
+- Added the UC-001 design, vector notation specimen and review packet.
+- Documented the frozen Cytoscape.js 3.34.3 dependency and license, and
+  mapped ten acceptance cases to standalone browser and Qt WebEngine targets.
+- Added project instructions, version constants, credential declaration and
+  release tooling. Rendering and installation remain future work.
