@@ -86,15 +86,14 @@ feature, fix or operational improvement, even if only one change has occurred.
 Maintain one Summary heading per section. Follow the pinned
 `.agents/skills/bmforge-project/references/changelog-maintenance.md` guide.
 
-Bootstrap provided `scripts/new-release.sh` with metadata, changelog and
-deployment-disabled install/upgrade/uninstall stubs. Complete and test these
-stubs through `bmforge-installation` once the application topology is known.
-Every successful installation must create the application-owned BASE_DIR and
-last-successful `.deployment-version`, even for a client or custom library.
-Do not run release or deployment tools, commit, tag or push without explicit
-user authorization. Once the user reviews and commits the scaffold on local
-main, use `python3 .agents/bmforge/manage.py setup-branches --project . --dry-run`
-to preview, then `setup-branches` with user approval to create local dev and
-feat/maint-0.1.0. It never commits or pushes. Never re-create existing refs.
-Read the pinned project's release-setup and creating-a-release references
-before release work.
+BMUml implements analysis collaborations for BMForge. Keep rendering
+browser-native and offline. Use the pinned visualization and testing
+skills for changes to graph assets, layout, selection and acceptance.
+Keep the distribution's Cytoscape.js and license identical to the pin.
+See docs/up/UC-001.md and tests/browser.html.
+
+The native installer owns a library payload, its manifest and the
+last-successful .deployment-version. Test with temporary destinations.
+The release script synchronizes the browser and CMDB versions. Read the
+pinned project's release-setup and creating-a-release references before
+release work. Never re-create existing refs.

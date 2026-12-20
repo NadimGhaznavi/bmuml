@@ -8,11 +8,13 @@
 from selecting a scenario through identifying the exact message behind an
 arrow. The [review packet](review/BMUml-UC-001-review.pdf) and
 [notation specimen](review/BMUml-notation.pdf) capture the initial proposal.
-The example does not establish BMForge analysis classes.
+Run the [demo](../../demo/index.html) and [browser checks](../../tests/browser.html)
+locally. The example model is illustrative. BMForge owns the actual model.
 
 ## Shared capabilities
 
 - [Visualization](components/visualization.md) records the graph dependency, presentation rules and source files.
 - [Testing](components/testing.md) maps the goal and failure paths to required observations.
 - [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
-- [Other component scenarios](components/) describe the project conventions. Pages marked as starters remain unverified.
+- [Installation](components/installation.md) and [credentials](components/credentials.md) describe offline delivery.
+- [Project](components/project.md), [constants](components/constants.md), [localization](components/localization.md) and [documentation](components/up-docs.md) describe shared conventions.

@@ -1,35 +1,13 @@
-# UC-CREDENTIALS · Reuse a credential after reinstall
+# UC-CREDENTIALS · Deliver the library without credentials
 
 [Project scenarios](../README.md) · [bmforge-credentials](../../../.agents/skills/bmforge-credentials/references/specification.md) `0.2.0` · [Pin](../../../.agents/bmforge/lock.json)
 
-**Starter · unverified.** Confirm the project goal and record the decision before treating it as approved.
+The [offline scenario](../UC-001.md) uses no accounts or services.
+The [manifest](../../../credentials.json) declares an empty credential map.
+The [credential entry point](../../../scripts/credentials.sh) and
+[helper](../../../scripts/credentials.py) remain available to the installer.
+No secret belongs in a diagram or a distribution.
 
-## Use case
-
-An operator provisions access for a role. Reinstallation reuses the owned credential. A wrong target must stop delivery.
-
-[Analysis](#analysis) · [Design](#design) · [Artifacts](#artifacts) · [Acceptance](#acceptance)
-
-## Analysis
-
-The issuer owns authority, the provisioner verifies identity and destination, and the application consumes only its delivered credential.
-
-## Design
-
-Declare names and targets in the manifest. Provision through the project scripts. Keep values out of source, diagrams and evidence. An empty declaration needs no provisioning service.
-
-For MariaDB, manage one password for all TLS-required source accounts.
-
-## Acceptance
-
-With disposable inputs, provision twice and compare identity without exposing values. Verify refusal for a different target and retention after uninstall. Interrupt rotation between accounts and verify recovery before delivery.
-
-**Evidence** — Not run. Link tests and record the revision and observed results.
-
-## Artifacts
-
-Link only the non-secret declaration, delivery logic and redaction tests.
-
-- [`credentials.json`](../../../credentials.json)
-- [`scripts/credentials.py`](../../../scripts/credentials.py)
-- [`scripts/credentials.sh`](../../../scripts/credentials.sh)
+The [checkpoint](checkpoint.md) checks the declaration. The
+[lifecycle tests](../../../tests/test_installation.py) verify decommission
+confirmation using disposable files.

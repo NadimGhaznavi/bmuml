@@ -19,20 +19,23 @@ A note or a message must never add another object link.
 
 Use the relationship graph capability alone. The approved engine is
 [Cytoscape.js 3.34.3][engine] with its [license][license]. The project pin
-contains the frozen CMDB reference. A future browser distribution must carry
-its own local copies and load without a listener, CDN or BMForge checkout.
+contains the frozen CMDB reference. The [demo](../../../demo/index.html) uses the
+[shipped engine](../../../bmuml/vendor/cytoscape-3.34.3.min.js) and
+[license](../../../bmuml/vendor/cytoscape-LICENSE) alongside the
+[renderer](../../../bmuml/bmuml.js) and [stylesheet](../../../bmuml/bmuml.css).
+It requires no listener, CDN or BMForge checkout.
 Do not import the other example applications or their dependencies.
 
 Use one engine node per participant and one solid edge per link. BMUml
 calculates deterministic positions after measuring captions and messages.
-The proposed SVG overlay shares the graph viewport and gives each message
+The SVG overlay shares the graph viewport and gives each message
 a separate hit region. A click on bare L2 must remain distinguishable from
 a click on M4. Use original fixed symbol artwork, plain text nodes for all
 input strings and an instance-local index for caller IDs.
 
 ## Acceptance
 
-The pin and license can be verified independently of the proposed renderer.
+The pin and license can be verified independently of the renderer.
 Compare the following SHA-256 values with the frozen files before packaging.
 Keep the same checks on the delivered copies.
 

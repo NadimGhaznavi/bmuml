@@ -4,14 +4,19 @@
 
 ### Summary
 
-Architects can review how BMUml will present an analysis collaboration in
-BMForge, including how to distinguish messages traveling over the same link.
+Architects can explore a BMForge analysis collaboration offline, follow
+numbered messages in both directions and select an individual exchange to
+see its details.
 
 ### Added
 
-- Pinned seven core skills plus visualization and testing from BMForge 0.32.0.
-- Added the UC-001 design, vector notation specimen and review packet.
-- Documented the frozen Cytoscape.js 3.34.3 dependency and license, and
-  mapped ten acceptance cases to standalone browser and Qt WebEngine targets.
-- Added project instructions, version constants, credential declaration and
-  release tooling. Rendering and installation remain future work.
+- Built a browser-native JavaScript library with original UML symbols,
+  named and anonymous instances, links, messages and folded notes.
+- Added automatic and fixed positioning, zoom, pan, keyboard navigation
+  and selection events with the caller's identifiers.
+- Added two standalone example scenarios and browser checks for view
+  replacement, input errors, isolated lifetimes and offline operation.
+- Packaged Cytoscape.js 3.34.3 locally with its license and added a verified
+  library-only install, upgrade and uninstall procedure.
+- Pinned nine BMForge skills and documented UC-001, its notation, design
+  decisions, test cases and release review.

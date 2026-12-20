@@ -1,22 +1,97 @@
 # BMUml
 
-BMUml will draw interactive analysis collaborations for BMForge. An architect
-will be able to follow a use-case scenario, select a numbered message and
-inspect its details in BMForge. BMForge owns the model and its trace links.
+BMUml draws interactive analysis collaborations for BMForge. An architect
+can follow a use-case scenario, pick a numbered message and inspect its
+details in the host application. BMForge supplies the model and owns its
+trace links.
 
-## Design review
+Open [the demonstration](demo/index.html) directly from a local checkout.
+Switch between **Inspect result** and **Compare runs**. Select a symbol,
+link, message or note. The sequence list and selection panel live outside
+the diagram. Expand **Lifecycle and input checks** to operate a second
+diagram and try a rejected update.
 
-The current deliverables are a design, a notation specimen and an acceptance
-plan. There is no runnable renderer yet. Installation and deployment remain
-disabled.
+## Use in a browser
 
-1. Read [UC-001](docs/up/UC-001.md) for the actor goal, interaction design
-   and open notation decisions.
-2. Compare the [vector specimen](docs/up/review/BMUml-notation.pdf) with the
-   [proposed API and layout](docs/up/review/BMUml-UC-001-review.pdf).
-3. Review the [Cytoscape.js 3.34.3 dependency](docs/up/components/visualization.md)
-   and [browser and Qt testing plan](docs/up/components/testing.md).
+Keep the [stylesheet](bmuml/bmuml.css), [library](bmuml/bmuml.js),
+[local Cytoscape.js 3.34.3](bmuml/vendor/cytoscape-3.34.3.min.js) and
+[its license](bmuml/vendor/cytoscape-LICENSE) together. Use the paths
+below from the parent of the bmuml directory. No server, framework, build
+step, Python process or external request is needed to render diagrams.
 
-The proposed library runs offline using native JavaScript. The Python and
-shell scripts in this repository support project maintenance and releases.
-The BMForge skills are pinned for offline development.
+```html
+<link rel="stylesheet" href="bmuml/bmuml.css">
+<div id="diagram" style="height: 520px"></div>
+<script src="bmuml/vendor/cytoscape-3.34.3.min.js"></script>
+<script src="bmuml/bmuml.js"></script>
+<script>
+  const diagram = bmuml.render("#diagram", {
+    type: "collaboration",
+    title: "Inspect a test result",
+    participants: [
+      { id: "view", type: "boundary", name: "current", className: "Review" },
+      { id: "lookup", type: "control", className: "Evidence Lookup" }
+    ],
+    links: [{ id: "L2", source: "view", target: "lookup" }],
+    messages: [
+      { id: "M2", number: "1.1", link: "L2", from: "view", to: "lookup", label: "Find result" },
+      { id: "M4", number: "1.2", link: "L2", from: "lookup", to: "view", label: "Show outcome" }
+    ]
+  });
+  const unsubscribe = diagram.on("select", item => console.log(item?.id));
+  diagram.select("M4");
+</script>
+```
+
+### Input and identity
+
+Pass a connected, empty HTML element with a positive width and height or
+a selector matching exactly one such element. Each view requires a type
+of `collaboration`, a nonempty participants array and arrays of links and
+messages. The title and notes are optional. See the [two complete examples](demo/scenarios.js).
+
+- Use a unique nonempty string ID per element within a view. IDs can repeat
+  across independent views. Use a separate string for the message number.
+  The library preserves input order and never sorts by display number.
+- An actor has a name. A boundary, control or entity has a className and
+  optional instance name. Captions use underlined UML instance notation.
+  Supply an optional `position: {x, y}` to fix the center in diagram units.
+- A link joins two distinct participants. A message references one link
+  and its two endpoints in either order. Each short arrow shows the direction
+  of one exchange. No message is required for a link to exist.
+- A note takes `{id, target, text}`. Its target can be a participant, link
+  or message. Text fields accept line breaks and display as plain text.
+
+### Diagram handle
+
+| Operation | Result |
+| --- | --- |
+| `update(view)` | Replace the full view. Validation or layout errors leave the previous view intact. Selection follows the same ID and type. |
+| `on("select", callback)` | Subscribe to changes and return an unsubscribe function. Receive a detached element with its ID and type, or null when cleared. |
+| `select(id)` | Highlight an element and its immediate context. Selecting the same ID twice emits once. Pass null to clear. |
+| `fit()` | Frame all elements, including annotations. |
+| `reset()` | Return to the opening scale at the current size, keeping the selection visible. |
+| `destroy()` | Release the diagram and allow the host to be reused. Safe to repeat. |
+
+`bmuml.version` identifies the library release. Catch `bmuml.BMUmlError`
+and inspect `code`, `path`, `ids` and `message`. A conflicting position
+or a layout with no clear route reports an error. Use a different position
+or narrow the model to one scenario. Self-links are outside this iteration.
+
+### Navigation
+
+Drag to pan and use the wheel or toolbar to zoom. Tab to the diagram, move
+focus with the arrow keys and select with Enter or Space. Escape clears.
+Shift with arrow keys pans. Plus and minus zoom, F fits and R resets.
+On narrow screens, a complex view opens at a readable scale. Use Fit to
+see the whole diagram or select a step to bring it into view.
+
+## Verification and installation
+
+Open [the offline browser checks](tests/browser.html) to run AC-01 through
+AC-10. Run `python3 -B -m unittest discover -s tests -v` from the checkout
+for the disposable [installation tests](tests/test_installation.py).
+The optional native [installation procedure](docs/up/components/installation.md)
+copies the library and license files with version and ownership records.
+
+[Scenario and design](docs/up/UC-001.md) · [Graph contract](docs/up/components/visualization.md) · [Test evidence](docs/up/components/testing.md) · [Changelog](CHANGELOG.md)

@@ -96,6 +96,12 @@ for key in keys:
         sys.exit(f"{key} must be a single-line literal string.")
     values.append(value)
 
+browser = pathlib.Path("bmuml/bmuml.js")
+library = browser.read_text(encoding="utf-8")
+version_line = "const VERSION = '{}';"
+previous = version_line.format(values[0].value)
+if library.count(previous) != 1:
+    sys.exit("BMUml JavaScript and CMDB versions must match before release")
 if mode == "read":
     print(values[0].value)
 elif mode == "update":
@@ -109,6 +115,7 @@ elif mode == "update":
         lines[index] = lines[index][:node.col_offset] + literal + lines[index][node.end_col_offset:]
     updated = b"".join(lines)
     ast.parse(updated, filename=str(path))
+    browser.write_text(library.replace(previous, version_line.format(sys.argv[5])), encoding="utf-8")
     path.write_bytes(updated)
 else:
     sys.exit(f"Unknown metadata operation: {mode}")
@@ -299,7 +306,7 @@ preflight_local() {
         [[ -x ${lifecycle_script} ]] || fail "Missing executable ${lifecycle_script}."
         bash -n "${lifecycle_script}" || fail "Invalid shell syntax in ${lifecycle_script}."
     done
-    git ls-files --error-unmatch "${version_file}" "${changelog_file}" "${cmdb_checker}" \
+    git ls-files --error-unmatch bmuml/bmuml.js "${version_file}" "${changelog_file}" "${cmdb_checker}" \
         "${lifecycle_scripts[@]}" >/dev/null ||
         fail "Release constants, changelog, metadata checker, and lifecycle scripts must be committed."
     "${python_command}" -B "${cmdb_checker}" --name "${project_name}" --codename="${description}" \
@@ -365,7 +372,7 @@ update_release_files() {
     sed -i "/^## \[Unreleased\]$/a\\
 \\
 ## [${version}] - ${release_date}" "${changelog_file}"
-    git add -- "${version_file}" "${changelog_file}"
+    git add -- "${version_file}" "${changelog_file}" bmuml/bmuml.js
     if [[ -f pyproject.toml ]]; then
         git add -- pyproject.toml
     fi

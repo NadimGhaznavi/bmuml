@@ -40,10 +40,28 @@ and the branching fixture described in [UC-001](../UC-001.md).
    render, update and destroy cycles on A. Compare each host's events
    and surfaces separately. Close both hosts and check cleanup.
 
-## Evaluation
+## QBlue evaluation
 
-AC-01 through AC-10 are **NOT RUN** for the standalone browser and **NOT RUN**
-for Qt WebEngine. No executable renderer is present at design review.
-Record build, fixture, viewport, device scale, browser or Qt version,
-screenshots, console and network observations per target. Retest failed
-cases and every case using the same layout, selection or lifetime logic.
+Run the [acceptance page](../../../tests/browser.html) locally. Its
+[assertions](../../../tests/browser.js) use the [demo scenarios](../../../demo/scenarios.js).
+For delivery verification, install and upgrade in a temporary directory,
+place demo and tests alongside the installed bmuml directory and open the
+same page there. No checkout or skills are needed in the browser.
+
+| Linux target | Automated results | Observations |
+| --- | --- | --- |
+| Chrome 159.0.8154.112, offline, 1× and 2× | AC-01 through AC-10 passed | No external requests or console errors. Real pointer, keyboard, wheel, drag, second diagram and rejected update also passed in the demo. |
+| Qt WebEngine 6.12.0, offscreen, local base URL | AC-01 through AC-10 passed | No network requests. The offscreen platform reported GPU initialization warnings. The page rendered and handled interactions. |
+| Python 3.13.5 | All eight [lifecycle tests](../../../tests/test_installation.py) passed | A deliberately damaged copy failed verification. The marker advanced only on a clean retry. |
+
+Both browser runs exercised 360 × 640 and 1280 × 720 hosts with ten
+repetitions per model and size. Text bounds were stable and disjoint.
+The two-host check completed 50 cycles. Visual review of the [demo](../../../demo/index.html)
+at 360 and 1440 CSS pixels confirmed the four symbol shapes, underlined
+captions and opposing message arrows. In grayscale, L2 still reads as one
+link with distinct exchanges. Fit gives an overview on a narrow host.
+Use the opening scale to read labels.
+
+The results cover the standalone library and its example host. Actual
+BMForge trace resolution, screen reader speech and production deployment
+remain untested. The release checkpoint identifies the reviewed commit.
