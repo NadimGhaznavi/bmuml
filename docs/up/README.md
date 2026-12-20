@@ -1,0 +1,20 @@
+# BMUml scenarios
+
+[Project overview](../../README.md) · [USDP guide](../../.agents/skills/bmforge-up-docs/references/usdp.md)
+
+## Application goal
+
+[UC-001 · Explore a use-case realization](UC-001.md) follows an architect
+from selecting a scenario through identifying the exact message behind an
+arrow. The [review packet](review/BMUml-UC-001-review.pdf) and
+[notation specimen](review/BMUml-notation.pdf) capture the initial proposal.
+Run the [demo](../../demo/index.html) and [browser checks](../../tests/browser.html)
+locally. The example model is illustrative. BMForge owns the actual model.
+
+## Shared capabilities
+
+- [Visualization](components/visualization.md) records the graph dependency, presentation rules and source files.
+- [Testing](components/testing.md) maps the goal and failure paths to required observations.
+- [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
+- [Installation](components/installation.md) and [credentials](components/credentials.md) describe offline delivery.
+- [Project](components/project.md), [constants](components/constants.md), [localization](components/localization.md) and [documentation](components/up-docs.md) describe shared conventions.
