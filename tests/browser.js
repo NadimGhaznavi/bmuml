@@ -95,10 +95,10 @@ async function projections(diagram) {
       check(all('[data-kind=use-case] ellipse').every(el => el.getBoundingClientRect().bottom < title.top),
             'subject title clear of incoming associations');
     }
-    for (const [view] of cases.slice(0, -1)) {
+    for (const view of [...cases.slice(0, -1).map(row => row[0]), alternatives, repetition]) {
       diagram.update(view); diagram.fit();
       const bounds = get('.bmu-stage').getBoundingClientRect();
-      const boxes = all('[data-kind] text').map(t => t.getBoundingClientRect());
+      const boxes = all('svg text').map(t => t.getBoundingClientRect());
       for (const [i, r] of boxes.entries()) {
         check(r.left >= bounds.left - 1 && r.right <= bounds.right + 1 && r.top >= bounds.top - 1 &&
               r.bottom <= bounds.bottom + 1, 'text fits ' + view.type + ' at ' + width);
@@ -204,6 +204,98 @@ async function projections(diagram) {
   }
   off();
   pass('AC-16 Invalid projections preserve the diagram, selection and model lookup');
+}
+
+async function fragments(diagram) {
+  const changes = [];
+  const off = diagram.on('select', item => changes.push(item));
+  const rect = el => el.getBoundingClientRect();
+  for (const [view, operator, guards] of [
+    [alternatives, 'alt', ['route open', 'route started']],
+    [repetition, 'loop', ['for each required observation']]
+  ]) {
+    const ids = view.messages.map(m => m.id);
+    const refs = bmuml.references(freeze(view)).filter(r => r.type === 'message');
+    check(refs.map(r => r.id).join() === ids.join(), 'original message order ' + operator);
+    diagram.update(view); diagram.fit(); await frame();
+    const outline = rect(get('[data-fragment] rect'));
+    const captions = all('[data-fragment] text');
+    const messages = all('[data-kind=message]');
+    check(messages.length === ids.length && all('[data-fragment]').length === 1, 'single frame and no duplicate rows');
+    check(captions.map(t => t.textContent).join() === [operator, ...guards.map(s => '[' + s + ']')].join(),
+          'operator and guard labels ' + operator);
+    for (const caption of captions) {
+      const r = rect(caption);
+      check(r.left > outline.left && r.right < outline.right && r.top > outline.top && r.bottom < outline.bottom,
+            'readable frame labels ' + operator);
+    }
+    if (operator === 'alt') {
+      const divider = get('[data-fragment] line');
+      check(divider.hasAttribute('stroke-dasharray') && rect(messages[1]).bottom < outline.top &&
+        rect(captions[1]).bottom < rect(messages[2]).top && rect(messages[3]).bottom < rect(divider).top &&
+        rect(divider).bottom < rect(captions[2]).top && rect(captions[2]).bottom < rect(messages[4]).top &&
+        rect(messages[5]).bottom < outline.bottom, 'write once before two separated alternatives');
+    } else {
+      check(!get('[data-fragment] line') && rect(messages[0]).bottom < outline.top &&
+        rect(captions[1]).bottom < rect(messages[1]).top && rect(messages[2]).bottom < outline.bottom &&
+        outline.bottom < rect(messages[3]).top, 'only lookup and report repeat');
+    }
+    diagram.select(view.lifelines.at(-1).id);
+    for (const [i, message] of view.messages.entries()) {
+      const { id, modelId } = message;
+      const matches = () => changes.at(-1)?.id === id && changes.at(-1).modelId === modelId;
+      press('ArrowDown'); press('Enter');
+      check(matches(), 'keyboard order ' + id);
+      const operand = view.fragments[0].operands.find(o => o.messageIds.includes(id));
+      if (operand) check(get('[aria-selected=true]').textContent.includes(operand.guard), 'accessible guard ' + id);
+      diagram.select(null);
+      clickAt(center(messages[i].querySelector('text')));
+      check(matches(), 'pointer identity ' + id);
+      diagram.select(null);
+      check(refs[i].modelId === modelId && diagram.findModel(modelId).join() === id &&
+            diagram.selectModel(modelId) && matches(), 'model identity ' + id);
+    }
+  }
+  pass('AC-17 Alternatives and loop scope, guards, order and navigation');
+
+  const mixed = structuredClone(alternatives);
+  const guard = '<b>literal</b> ' + 'long '.repeat(30);
+  mixed.fragments.unshift({ operator: 'loop', operands: [{ guard, messageIds: ['move'] }] });
+  mixed.messages[0].from = mixed.messages[0].to = 'route';
+  diagram.update(mixed); diagram.fit();
+  const long = all('[data-fragment] text')[1];
+  check(!get('b') && long.textContent.includes('<b>literal</b>') && long.children.length > 1 &&
+        rect(long).bottom < rect(get('[data-kind=message]')).top, 'wrapped inert guard');
+  const frames = all('[data-fragment] > rect:first-child').map(rect);
+  check(frames.length === 2 && frames[0].right > rect(get('[data-kind=message]')).right &&
+        frames[0].bottom < rect(all('[data-kind=message]')[1]).top && frames[0].bottom < frames[1].top,
+        'two frames, one self-call and an ungrouped write');
+  pass('AC-18 Multiple frames, self-call clearance and literal multiline guard');
+
+  diagram.select('refuse');
+  const before = get('svg').innerHTML, count = changes.length;
+  for (const [code, change] of [
+    ['INVALID_ARRAY', v => v.fragments = null],
+    ['UNSUPPORTED_TYPE', v => v.fragments[0].operator = 'par'],
+    ['INVALID_OPERANDS', v => v.fragments[0].operands.pop()],
+    ['INVALID_OPERANDS', v => v.fragments[0].operator = 'loop'],
+    ['INVALID_TEXT', v => v.fragments[0].operands[0].guard = ' '],
+    ['UNKNOWN_ID', v => v.fragments[0].operands[0].messageIds = ['route']],
+    ['INVALID_SPAN', v => v.fragments[0].operands[0].messageIds = []],
+    ['INVALID_SPAN', v => v.fragments[0].operands[0].messageIds.reverse()],
+    ['INVALID_SPAN', v => v.fragments[0].operands[0].messageIds.pop()],
+    ['INVALID_SPAN', v => v.fragments.push(v.fragments[0])]
+  ]) {
+    const invalid = structuredClone(alternatives);
+    change(invalid);
+    rejects(code, () => bmuml.references(invalid));
+    rejects(code, () => diagram.update(invalid));
+    check(get('svg').innerHTML === before && count === changes.length &&
+      get('[aria-selected=true]').textContent.includes('route started') && diagram.findModel('STEP-Refuse')[0] === 'refuse',
+      'invalid frame leaves selection, camera and lookup intact ' + code);
+  }
+  off();
+  pass('AC-19 Reject malformed fragments without replacing the selected diagram');
 }
 
 async function run() {
@@ -327,6 +419,7 @@ async function run() {
   check(JSON.stringify(simple) === original, 'model unchanged');
   pass('AC-08 Inert text and frozen input');
   await projections(diagram);
+  await fragments(diagram);
   const other = bmuml.render(b, simple);
   let otherEvents = 0;
   other.on('select', () => otherEvents++); other.select('a');

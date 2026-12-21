@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-20 @ 19:40
+
+### Summary
+
+Sequence diagrams now show which replies are alternatives and which
+messages repeat. Readers can still follow each message to its model
+record. Maintainers can also use BMForge’s GitHub Pages resources offline.
+
+### Added
+
+- Added guarded `alt` and `loop` frames, two offline examples and checks
+  for message navigation and invalid updates ([#1](https://github.com/NadimGhaznavi/bmuml/issues/1)).
+- Pinned `bmforge-github-pages` 0.1.0 and linked its project scenario
+  from the documentation index.
+
 ## [1.1.0] - 2026-12-20 @ 19:16
 
 ### Summary

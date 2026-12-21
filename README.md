@@ -106,7 +106,7 @@ the following supported subsets of UML.
 | --- | --- | --- |
 | `use-case` | Named `actors`, `useCases` and optional named `subject` | `relationships` with `association` between role and goal, `include` or `extend` between goals, or `generalization` between two roles or two goals |
 | `analysis-class` | Named `classes` with `stereotype` of `boundary`, `control` or `entity` | Class relationships |
-| `sequence` | Named `lifelines` in left-to-right order | Ordered `messages` with `from`, `to`, `label`, optional string `number` and optional `kind` of `call` (default), `signal` or `reply`. Self-calls are supported. |
+| `sequence` | Named `lifelines` in left-to-right order | Ordered `messages` with `from`, `to`, `label`, optional string `number` and optional `kind` of `call` (default), `signal` or `reply`. Supports self-calls and [combined fragments](#sequence-fragments). |
 | `design-class` | Named `classes` with optional `stereotype` | Class relationships |
 | `activity` | `nodes` of type `initial`, `action`, `decision`, `merge`, `fork`, `join` or `final`. Only actions require a name. | `flows` with `source`, `target` and optional `guard` without brackets |
 | `component` | Named `components` and optional named `interfaces` | `relationships` of type `dependency` or `realization` |
@@ -124,6 +124,53 @@ includes its class ID in `owner`. Class `relationships` support `association`,
 `aggregation`, `composition`, `generalization`, `dependency` and `realization`.
 The first three accept string `sourceMultiplicity` and `targetMultiplicity`.
 Diamonds mark the whole at the source end.
+
+### Sequence fragments
+
+Open [the offline demo](demo/index.html) and choose **Sequence · alt**
+to compare two replies to a single write. In **Sequence · loop**, the
+command runs the suite once, repeats the lookup and report for each
+observation, then gives one final summary.
+
+Keep each message in `messages` once, in display order. Add an optional
+`fragments` array to group messages by their local IDs. For example, this
+view shows two possible outcomes, followed by a repeating interaction.
+
+```json
+{
+  "type": "sequence",
+  "lifelines": [{"id": "host", "name": "Host"}, {"id": "view", "name": "Diagram"}],
+  "messages": [
+    {"id": "load", "from": "host", "to": "view", "label": "Update"},
+    {"id": "ready", "from": "view", "to": "host", "kind": "reply", "label": "Ready", "modelId": "STEP-Ready"},
+    {"id": "error", "from": "view", "to": "host", "kind": "reply", "label": "Diagnostic", "modelId": "STEP-Error"},
+    {"id": "pick", "from": "host", "to": "view", "label": "Select occurrence", "modelId": "STEP-Pick"}
+  ],
+  "fragments": [
+    {"operator": "alt", "operands": [
+      {"guard": "valid", "messageIds": ["ready"]},
+      {"guard": "invalid", "messageIds": ["error"]}
+    ]},
+    {"operator": "loop", "operands": [
+      {"guard": "for each selection", "messageIds": ["pick"]}
+    ]}
+  ]
+}
+```
+
+- An `alt` frame has two or more alternatives (operands). A dashed
+  line separates them. A `loop` has exactly one operand.
+- Each operand needs a nonempty `guard` without surrounding brackets
+  and a nonempty `messageIds` array. Guards display as plain text.
+  The host supplies the conditions. BMUml draws them without evaluating them.
+- List fragments and operands in message order. IDs inside a frame
+  must be consecutive across all its operands. Messages may sit outside
+  frames. This version supports separate frames only. Overlapping or
+  nested ranges are invalid.
+- Frames add no selection targets. In the example, `selectModel("STEP-Error")`
+  selects `error`. The keyboard option includes the guard. Indexing and
+  updates reject malformed fragments with a field path. A rejected update
+  preserves the previous diagram, camera and selection.
 
 ### Collaboration descriptions
 
@@ -168,7 +215,7 @@ see the whole diagram or select a step to bring it into view.
 ## Verification and installation
 
 Open [the offline browser checks](tests/browser.html) to run AC-01 through
-AC-16. Run `python3 -B -m unittest discover -s tests -v` from the checkout
+AC-19. Run `python3 -B -m unittest discover -s tests -v` from the checkout
 for the disposable [installation tests](tests/test_installation.py).
 The optional native [installation procedure](docs/up/components/installation.md)
 copies the library and license files with version and ownership records.

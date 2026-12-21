@@ -11,6 +11,7 @@ h1,h2,p {margin:0}
 h1 {font-size:clamp(25px,3vw,34px);letter-spacing:-1px;line-height:1.25}
 .eyebrow {color:#81c4ff;font-weight:650;letter-spacing:1.5px;text-transform:uppercase;font-size:12px;margin-bottom:8px}
 .switch {gap:3px; background:#111d30;border-radius:10px;padding:4px;border:1px solid #304461}
+.switch button {padding:8px 6px;font-size:14px}
 button,summary {cursor:pointer; color:inherit;font:inherit}
 button {background:transparent;border:0;text-align:left;padding:8px 11px;border-radius:7px}
 button:hover,.actions button {background:#1a304d}
@@ -19,6 +20,7 @@ button[aria-pressed=true] {background:#164473;box-shadow:inset 0 0 0 1px #2997ff
 #diagram,#second:not(:empty),section,details {border:1px solid #304461; border-radius:12px; overflow:hidden;background:#111d30}
 #diagram {height:clamp(460px,57vh,640px)}
 #diagram.large {height:clamp(510px,63vh,720px)}
+#diagram.framed {height:clamp(654px,70vh,740px)}
 #second {height:440px}
 #second:empty {height:1px}
 .legend {color:#b0bfd5;font-size:13px;margin:12px 3px 22px; gap:18px}
