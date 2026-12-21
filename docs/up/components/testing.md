@@ -81,6 +81,9 @@ Qt WebEngine. The BMForge integrator owns the live model checks.
 | V9 · A step can be followed into design | AC-14 | Use out-of-order number strings, a signal, a self-call and a reverse reply. Inspect time order and the destination. Pick a class attribute and verify the multiplicities on a composition. |
 | V10 · Choices and physical placement remain identifiable | AC-15 | Pick the negative guard, a provided interface, a node and a deployment arrow. Verify the alternative destination and which node receives which artifact. |
 | V11 · Invalid updates leave the last model usable | AC-16 | Submit one defect per projection, including a member with its owner's ID and a flow out of a final node. Check the diagnostic in both indexing and update, then compare the diagram, selection events and model lookup. Use a markup-like label and an opaque key. |
+| V12 · Only messages under a guard belong to its operand | AC-17 | In the route example, check that the write precedes the frame and the dashed line divides confirmation from refusal. In the suite example, check that execution and summary lie outside the loop. Compare the index, keyboard order, pointer events and host selections with each original message and model ID. |
+| V13 · Guard text and messages remain distinct | AC-18 | Put a loop around a rightmost self-call before the alternatives. Use a long markup-like guard. Check its literal rendering, wrapping, frame bounds and the gap for an unguarded message. |
+| V14 · A rejected fragment preserves the active occurrence | AC-19 | Select the refusal and attempt invalid updates and indexing with bad operators, counts, guards and message spans. Require diagnostics, unchanged SVG and camera, the same selected option and lookup, and no events. |
 
 ### Desktop procedure
 
@@ -92,6 +95,12 @@ and the client into deployment. Follow *Show outcome* to the activity
 and its analysis operation. Inspect *Archive run* for the no-diagram case.
 Check keyboard selection and Tab exit, pointer selection, wheel zoom,
 dragging and an invalid update on a second diagram.
+
+In *Sequence · alt*, follow *Confirm change* and *Refuse change* to
+their records. In *Sequence · loop*, repeat with *Look up linked cases*
+and *Report observation*. Open a different view, find each record in
+the host and return to the message using *Appears in*. Clear and select
+again by keyboard. Verify the guard in the selected option.
 
 ### Iteration evidence
 
@@ -127,7 +136,7 @@ uses isolated mode so a checkout cannot satisfy the installed import.
 | PKG-01 | Run the native lifecycle tests. Change only the package version in a disposable source fixture and require rejection before the destination exists. |
 | PKG-02 | Rehearse the release script against a disposable local remote. Verify that the tag, project, browser and CMDB versions advance together. Build the source archive and wheel with `python -m build` and install the wheel offline. Check both licenses, asset bytes, script order and the absence of runtime dependencies. |
 | PKG-03 | Run the package check separately with a mismatched tag, an extra distribution and a changed installed vendor license. Each must fail before the upload job can run. |
-| PKG-04 | Upgrade a disposable pip environment, put the browser checks and demo alongside its installed package and execute AC-01 through AC-16. Uninstall with pip and confirm the package is gone. |
+| PKG-04 | Upgrade a disposable pip environment, put the browser checks and demo alongside its installed package and execute AC-01 through AC-19. Uninstall with pip and confirm the package is gone. |
 
 ### Local evidence
 

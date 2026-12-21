@@ -19,6 +19,11 @@
       "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
       "spec_version": "0.2.0"
     },
+    "bmforge-github-pages": {
+      "sha256": "c436dd29067022731b36f58ff10cafb538aa0233e8005c1932b1e7b7917bef48",
+      "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",
+      "spec_version": "0.1.0"
+    },
     "bmforge-installation": {
       "sha256": "2ec31ec9f36547f91d4a44f32a6cd7ec07505c856e129d3094d73d308610e845",
       "source_commit": "3de28da671536d4c0ed33b2d044344afb405bcc4",

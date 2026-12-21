@@ -22,4 +22,5 @@ locally. The example model is illustrative. BMForge owns the actual model.
 - [Testing](components/testing.md) maps the goal and failure paths to required observations.
 - [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
 - [Installation](components/installation.md) and [credentials](components/credentials.md) cover PyPI publication, pip consumers and native offline delivery.
+- [GitHub Pages](components/github-pages.md) lists the pinned resources for a future documentation site.
 - [Project](components/project.md), [constants](components/constants.md), [localization](components/localization.md) and [documentation](components/up-docs.md) describe shared conventions.

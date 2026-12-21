@@ -12,6 +12,7 @@
   const classRelations = ['association', 'generalization', 'dependency', 'aggregation', 'composition', 'realization'];
   const activityKinds = ['initial', 'action', 'decision', 'merge', 'fork', 'join', 'final'];
   const messageKinds = ['call', 'signal', 'reply'];
+  const fragmentOperators = { alt: 'alt', loop: 'loop' };
   const en = {
     titles: {
       collaboration: 'Analysis collaboration', 'use-case': 'Use cases', 'analysis-class': 'Analysis classes',
@@ -25,6 +26,8 @@
     INVALID_TEXT: 'Expected a nonempty string.', EMPTY: 'At least one participant is required.',
     DUPLICATE_ID: 'ID already used in this view.', UNSUPPORTED_TYPE: 'Unsupported element type.',
     MISSING_ENDPOINT: 'Unknown endpoint.', MISSING_LINK: 'Unknown link.',
+    INVALID_OPERANDS: 'An alt needs at least two guarded operands and a loop needs exactly one.',
+    INVALID_SPAN: 'Use nonempty, consecutive message IDs in sequence order without overlap.',
     EMPTY_VIEW: 'At least one element is required.', INVALID_RELATION: 'Invalid endpoints for this relationship.',
     ENDPOINT_MISMATCH: 'Message endpoints must match the link in either direction.',
     SELF_LINK: 'This relationship needs two distinct endpoints.',
@@ -199,6 +202,7 @@
         if (!messageKinds.includes(kind)) fail('UNSUPPORTED_TYPE', p + '.kind', v.id);
         return { from: v.from, to: v.to, kind, label: text(v.label, p + '.label'), ...optional(v, p, 'number') };
       });
+      model.guards = readFragments(input.fragments, messages);
       return;
     }
     const activity = type === diagramTypes.activity;
@@ -214,6 +218,42 @@
         Object.assign(edge, optional(v, p, 'sourceMultiplicity'), optional(v, p, 'targetMultiplicity'));
       return edge;
     });
+  }
+
+  // Frames describe existing rows. Keep their context separate from selectable items.
+  function readFragments(fragments = [], messages) {
+    if (!Array.isArray(fragments)) fail('INVALID_ARRAY', 'fragments');
+    const positions = new Map(messages.map((item, i) => [item.id, i]));
+    const guards = new Map();
+    let previous = -1;
+    for (const [i, fragment] of fragments.entries()) {
+      const path = 'fragments[' + i + ']';
+      if (!fragment || typeof fragment !== 'object' || Array.isArray(fragment)) fail('INVALID_DATA', path);
+      const { operator, operands } = fragment;
+      if (!Object.values(fragmentOperators).includes(operator)) fail('UNSUPPORTED_TYPE', path + '.operator');
+      if (!Array.isArray(operands)) fail('INVALID_ARRAY', path + '.operands');
+      if (operator === fragmentOperators.alt ? operands.length < 2 : operands.length !== 1)
+        fail('INVALID_OPERANDS', path + '.operands');
+      for (const [j, operand] of operands.entries()) {
+        const p = path + '.operands[' + j + ']';
+        if (!operand || typeof operand !== 'object' || Array.isArray(operand)) fail('INVALID_DATA', p);
+        const guard = text(operand.guard, p + '.guard');
+        const ids = operand.messageIds;
+        if (!Array.isArray(ids)) fail('INVALID_ARRAY', p + '.messageIds');
+        if (!ids.length) fail('INVALID_SPAN', p + '.messageIds');
+        for (const [k, value] of ids.entries()) {
+          const field = p + '.messageIds[' + k + ']';
+          const id = text(value, field), index = positions.get(id);
+          if (index === undefined) fail('UNKNOWN_ID', field, id);
+          const first = j === 0 && k === 0;
+          if (first ? index <= previous : index !== previous + 1) fail('INVALID_SPAN', field, id);
+          guards.set(id, { operator, guard, first, startsOperand: k === 0,
+            last: j === operands.length - 1 && k === ids.length - 1 });
+          previous = index;
+        }
+      }
+    }
+    return guards;
   }
 
   // All coordinates below are diagram units, before zoom and pan.
@@ -514,7 +554,7 @@
   }
 
   function layoutSequence(model) {
-    const scene = { nodes: new Map(), edges: [], labels: new Map(), timeline: [] };
+    const scene = { nodes: new Map(), edges: [], labels: new Map(), timeline: [], frames: [] };
     const heads = model.participants.map(item => measureNode(item));
     const rows = model.messages.map(item => ({
       item, ...wrap((item.number ? item.number + ': ' : '') + item.label, 190)
@@ -522,11 +562,20 @@
     const spacing = Math.max(190, ...heads.map(head => head.w + 42), ...rows.map(row => row.w + 60));
     const height = Math.max(...heads.map(head => head.h));
     heads.forEach((head, i) => placeNode(scene, { ...head, h: height }, i * spacing, height / 2));
+    // Span all lifelines, leaving room for the operator tab and rightmost self-calls.
+    const left = -76, right = Math.max(230, (heads.length - 1) * spacing + 54);
     let y = height + 20;
     for (const row of rows) {
       const { item, w, h } = row;
       const x1 = scene.nodes.get(item.from).x, x2 = scene.nodes.get(item.to).x;
       const self = x1 === x2, turn = self ? x1 + 48 : x2;
+      const scope = model.guards.get(item.id);
+      if (scope?.first) scene.frames.push({ operator: scope.operator, left, right, top: y, guards: [] });
+      if (scope?.startsOperand) {
+        const cell = wrap('[' + scope.guard + ']', right - 32);
+        scene.frames.at(-1).guards.push({ ...cell, x: 14, y: y + 8 + cell.h / 2, top: y });
+        y += cell.h + 22;
+      }
       const label = { ...row, x: self ? x1 + w / 2 + 14 : (x1 + x2) / 2, y: y + h / 2 };
       scene.labels.set(item.id, label);
       y += h + 12;
@@ -534,9 +583,18 @@
       if (self) sections.push(box(turn, y + 14, 0, 28), box(x1 + 24, y + 28, 48, 0));
       scene.timeline.push({ item, x1, x2, turn, y, sections });
       y += self ? 56 : 30;
+      if (scope) {
+        const frame = scene.frames.at(-1);
+        frame.right = Math.max(frame.right, turn + 16, label.x + w / 2 + 16);
+        if (scope.last) {
+          frame.bottom = y - 10;
+          y += 14;
+        }
+      }
     }
     scene.bottom = y + 32;
     const shapes = [...scene.labels.values(), ...scene.nodes.values(), ...scene.timeline.flatMap(r => r.sections)];
+    for (const f of scene.frames) shapes.push(segment({ x: f.left, y: f.top }, { x: f.right, y: f.bottom }));
     for (const n of scene.nodes.values()) {
       shapes.push(box(n.x, scene.bottom, 0, 0));
       scene.timeline.push({ item: n.item, sections: [box(n.x, (height + scene.bottom) / 2, 0, scene.bottom - height)] });
@@ -754,6 +812,20 @@
       transform: `translate(${x2} ${y + (self ? 28 : 0)}) scale(${x2 > x1 ? 1 : -1} 1)` });
   }
 
+  function drawFragment(layer, { operator, left, right, top, bottom, guards }) {
+    const g = svg(layer, 'g', { 'data-fragment': operator, class: 'bmu-fragment' });
+    svg(g, 'rect', { x: left, y: top, width: right - left, height: bottom - top, fill: 'none',
+      stroke: 'currentColor', 'stroke-width': 1.5 });
+    svg(g, 'path', { d: `M${left} ${top}h62v20l-11 11h-51Z`, fill: '#164473', stroke: 'currentColor' });
+    drawText(g, { lines: [operator] }, left + 28, top + 16);
+    for (const guard of guards) {
+      if (guard.top !== top) svg(g, 'line', { x1: left, x2: right, y1: guard.top, y2: guard.top,
+        stroke: 'currentColor', 'stroke-dasharray': '8 5' });
+      svg(g, 'rect', { x: guard.x - 4, y: guard.y - guard.h / 2, width: guard.w, height: guard.h, fill: '#111d30' });
+      drawText(g, guard, guard.x, guard.y, true);
+    }
+  }
+
   function annotateProjection(layer, scene) {
     const marks = new Map();
     function group(item, x = 0, y = 0) {
@@ -787,6 +859,7 @@
         } else drawText(g, cell);
       }
     }
+    for (const frame of scene.frames || []) drawFragment(layer, frame);
     for (const row of scene.timeline || []) {
       if (row.item.type !== 'message') continue;
       const cell = scene.labels.get(row.item.id), g = group(row.item);
@@ -993,7 +1066,8 @@
           e.source ? [e.source, e.sourceMultiplicity, e.type === 'association' || e.type === 'communication' ? '↔' : '→',
                       e.targetMultiplicity, e.target, relationText(e)].filter(Boolean).join(' ') :
           [e.owner, ...scene.labels.get(e.id).lines].filter(Boolean).join(' ');
-        option.textContent = e.type + ' ' + desc;
+        const scope = model.guards?.get(e.id);
+        option.textContent = e.type + ' ' + (scope ? `${scope.operator} [${scope.guard}] ` : '') + desc;
       });
       cursor = Math.max(0, entries.findIndex(e => e.id === selected));
       highlight(); frame(true);

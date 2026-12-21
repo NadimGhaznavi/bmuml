@@ -8,6 +8,8 @@ const views = [
   ['goals', 'Use cases', useCases, 'Solid lines connect actors to goals. Dashed arrows point to included goals.'],
   ['analysis', 'Analysis classes', analysis, 'Select a class, an association or an individual member.'],
   ['sequence', 'Sequence', sequence, 'Read from top to bottom. Dashed arrows show replies.'],
+  ['alternatives', 'Sequence · alt', alternatives, 'Only one branch runs. The dashed divider separates the two outcomes.'],
+  ['repetition', 'Sequence · loop', repetition, 'Only the messages inside the frame repeat for each observation.'],
   ['design', 'Design classes', design, 'Class name, attributes and operations appear in separate compartments.'],
   ['activity', 'Activity', activity, 'Follow the guard in brackets at each decision.'],
   ['component', 'Components', component, 'A hollow triangle points to the interface a component provides.'],
@@ -77,6 +79,7 @@ function show(entry) {
   }
   const view = entry.view;
   get('diagram').classList.toggle('large', view === complex || view === activity);
+  get('diagram').classList.toggle('framed', !!view.fragments);
   for (const tab of get('views').children) tab.setAttribute('aria-pressed', String(tab.id === entry.id));
   get('notation').textContent = entry.legend;
   get('contents').textContent = view.messages ? 'Message sequence' : 'Diagram elements';
@@ -100,7 +103,10 @@ diagram.on('select', inspect);
 for (const entry of views) {
   const button = element('button', entry.name);
   button.id = entry.id;
-  button.onclick = () => show(entry);
+  button.onclick = () => {
+    show(entry);
+    if (entry.view.fragments && !selection) diagram.select(entry.view.messages[0].id);
+  };
   get('views').append(button);
 }
 get('record').onchange = event => {
