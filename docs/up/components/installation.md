@@ -16,7 +16,7 @@ in its own environment. The [package metadata](../../../pyproject.toml)
 lists the Python modules and browser resources explicitly. The
 [package interface](../../../bmuml/__init__.py) exposes the asset directory,
 stylesheet, scripts in load order and library version. See the
-[consumer example](../../../README.md#install-for-a-python-application).
+[consumer example](../../../pages/guide.md#install-for-a-python-application).
 
 Use `python -m pip install bmuml`, `python -m pip install --upgrade bmuml`
 and `python -m pip uninstall bmuml` in the consuming environment.

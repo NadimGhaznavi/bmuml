@@ -1,12 +1,12 @@
 # BMUml scenarios
 
-[Project overview](../../README.md) · [USDP guide](../../.agents/skills/bmforge-up-docs/references/usdp.md)
+[Library guide](../../pages/guide.md) · [USDP guide](../../.agents/skills/bmforge-up-docs/references/usdp.md)
 
 ## Application goals
 
 [UC-002 · Follow a model record across diagrams](UC-002.md) covers the
 desktop workflow from use cases through analysis, design, components and
-deployment. Every view shares the same [model navigation contract](../../README.md#model-navigation).
+deployment. Every view shares the same [model navigation contract](../../pages/guide.md#model-navigation).
 
 [UC-001 · Explore a use-case realization](UC-001.md) follows an architect
 from selecting a scenario through identifying the exact message behind an
@@ -19,8 +19,9 @@ locally. The example model is illustrative. BMForge owns the actual model.
 ## Shared capabilities
 
 - [Visualization](components/visualization.md) records the graph dependency, presentation rules and source files.
+- [Graphics](components/graphics.md) covers static diagrams and artwork for BMUml documentation.
 - [Testing](components/testing.md) maps the goal and failure paths to required observations.
 - [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
 - [Installation](components/installation.md) and [credentials](components/credentials.md) cover PyPI publication, pip consumers and native offline delivery.
-- [GitHub Pages](components/github-pages.md) lists the pinned resources for a future documentation site.
+- [GitHub Pages](components/github-pages.md) connects the interactive gallery, library guide and publishing workflow.
 - [Project](components/project.md), [constants](components/constants.md), [localization](components/localization.md) and [documentation](components/up-docs.md) describe shared conventions.

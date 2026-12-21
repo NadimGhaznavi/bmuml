@@ -1,0 +1,56 @@
+name: Rebuild Jekyll Site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Stage the browser library and example data
+        run: |
+          mkdir -p pages/dist
+          cp bmuml/bmuml.css bmuml/bmuml.js demo/scenarios.js pages/dist/
+          cp bmuml/vendor/cytoscape-3.34.3.min.js bmuml/vendor/cytoscape-LICENSE pages/dist/
+          cp LICENSE pages/dist/bmuml-LICENSE.txt
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Verify the gallery before upload
+        run: |
+          test -s _site/index.html
+          test -s _site/pages/guide.html
+          for file in pages/images/bmuml-logo.png pages/gallery.css pages/gallery.js pages/dist/*; do
+            cmp "$file" "_site/$file"
+          done
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

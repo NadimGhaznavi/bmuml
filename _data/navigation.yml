@@ -1,0 +1,7 @@
+main:
+  - title: "Diagrams"
+    url: "/"
+  - title: "Library guide"
+    url: "/pages/guide.html"
+  - title: "GitHub"
+    url: "https://github.com/NadimGhaznavi/bmuml"

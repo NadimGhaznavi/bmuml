@@ -43,7 +43,7 @@ Classes have separately selectable attribute and operation rows.
 In a sequence view the engine positions the lifeline heads. SVG draws the
 lifelines and messages in time order, including replies and self-calls.
 Every selectable symbol, connector and annotation has a keyboard option
-and can carry a host model ID. See the [input formats](../../../README.md#diagram-descriptions).
+and can carry a host model ID. See the [input formats](../../../pages/guide.md#diagram-descriptions).
 
 ## Acceptance
 
