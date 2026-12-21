@@ -61,8 +61,53 @@ const records = new Map([
   ['IF-Read', ['Result reader', 'The query contract accepts a run ID. It returns the result when present.']],
   ['N-Desktop', ['Workstation', 'The reviewer opens the client on a workstation.']],
   ['N-Server', ['Evidence server', 'The evidence server hosts the read service.']],
+  ['UC-Move', ['Move collection', 'A dispatcher requests 10:00 for the collection scheduled at 09:00.']],
+  ['STEP-Write', ['Conditional write', 'Change the time only if the route is still open.']],
+  ['STEP-Confirm', ['Confirm change', 'The route accepted the new collection time.']],
+  ['STEP-Display', ['Display 10:00', 'Show the confirmed time to the dispatcher.']],
+  ['STEP-Refuse', ['Refuse change', 'Once the route has started the original time must stand.']],
+  ['STEP-Retain', ['Keep 09:00', 'Explain why the collection cannot move.']],
+  ['UC-Suite', ['Run suite', 'Execute the selected suite once before reviewing observations.']],
+  ['STEP-Cases', ['Look up linked cases', 'Find the cases linked to this required observation.']],
+  ['STEP-Report', ['Report observation', 'Give the result or identify a missing case and its owner.']],
+  ['STEP-Summary', ['Summarize suite', 'Deliver one summary after reviewing every observation.']],
   ['UC-4', ['Archive run', 'This goal has no diagram in the example project.']]
 ]);
+
+const alternatives = {
+  type: 'sequence', title: 'Move collection · Route availability',
+  lifelines: [
+    { id: 'dispatch', name: 'Dispatcher' }, { id: 'planner', name: 'Planner' }, { id: 'route', name: 'Route' }
+  ],
+  messages: [
+    { id: 'move', modelId: 'UC-Move', from: 'dispatch', to: 'planner', label: 'Move 09:00 to 10:00' },
+    { id: 'write', modelId: 'STEP-Write', from: 'planner', to: 'route', label: 'Set 10:00 if open' },
+    { id: 'confirm', modelId: 'STEP-Confirm', from: 'route', to: 'planner', kind: 'reply', label: 'Confirm change' },
+    { id: 'display', modelId: 'STEP-Display', from: 'planner', to: 'dispatch', kind: 'reply', label: 'Display 10:00' },
+    { id: 'refuse', modelId: 'STEP-Refuse', from: 'route', to: 'planner', kind: 'reply', label: 'Refuse change' },
+    { id: 'retain', modelId: 'STEP-Retain', from: 'planner', to: 'dispatch', kind: 'reply', label: 'Keep 09:00 · Route started' }
+  ],
+  fragments: [{ operator: 'alt', operands: [
+    { guard: 'route open', messageIds: ['confirm', 'display'] },
+    { guard: 'route started', messageIds: ['refuse', 'retain'] }
+  ] }]
+};
+
+const repetition = {
+  type: 'sequence', title: 'Run suite · Required observations',
+  lifelines: [
+    { id: 'tester', name: 'Tester' }, { id: 'command', name: 'Test command' }, { id: 'cases', name: 'Case index' }
+  ],
+  messages: [
+    { id: 'run', modelId: 'UC-Suite', from: 'tester', to: 'command', label: 'Run selected suite' },
+    { id: 'lookup', modelId: 'STEP-Cases', from: 'command', to: 'cases', label: 'Look up linked cases' },
+    { id: 'report', modelId: 'STEP-Report', from: 'command', to: 'tester', label: 'Result or NO CASE with owner', kind: 'signal' },
+    { id: 'summary', modelId: 'STEP-Summary', from: 'command', to: 'tester', label: 'Final summary', kind: 'reply' }
+  ],
+  fragments: [{ operator: 'loop', operands: [
+    { guard: 'for each required observation', messageIds: ['lookup', 'report'] }
+  ] }]
+};
 
 const useCases = {
   type: 'use-case', title: 'Test evidence · User goals',

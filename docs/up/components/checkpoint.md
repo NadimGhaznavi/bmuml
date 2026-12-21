@@ -2,6 +2,19 @@
 
 [Scenarios](../README.md) · [Checkpoint 0.1.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
+## Changes since 1.1.0 Sage
+
+Review the [GitHub Pages pin](github-pages.md) and the
+[sequence fragments](../UC-002.md) against `v1.1.0`. Verify that the
+new pin adds only offline resources and no active Pages workflow.
+Keep frame geometry separate from message identity so existing sequence
+models, keyboard order and host navigation still work.
+
+Run Q1 through Q5 below, including all ten pins, AC-01 through AC-19
+and [PKG-01 through PKG-04](testing.md#python-distribution). Use the local
+checkpoint for the exact committed candidate and results. The BMForge
+integrator owns the subsequent UP-06 check in the live host.
+
 ## 1.0.0 Red
 
 Review the full change from `v0.1.0` to the clean feature commit identified
@@ -65,7 +78,7 @@ The scope ends at the independently usable browser library.
 | Case | Required outcome and procedure |
 | --- | --- |
 | Q1 · Project | Parse the project Python files, check executable shell scripts with `bash -n`, verify the empty credential declaration and check CMDB metadata for BMUml. Inspect the unreleased summary. |
-| Q2 · Provenance | Verify all pins with the project manager. Compare the seven original entries with `140375f`, the two additions with the source snapshot and the engine and license with their hashes. Alter a disposable copy of the engine and require a pin mismatch. |
+| Q2 · Provenance | Verify all pins with the project manager. Compare the seven original entries with `140375f`, subsequent additions with the source snapshot and the engine and license with their hashes. Alter a disposable copy of the engine and require a pin mismatch. |
 | Q3 · Review material | Resolve repository links. Check example names and directions in the original review and specimen. Match the original ten cases and all subsequent acceptance IDs to the current plan and executable checks. |
 | Q4 · Publication | Rehearse the actual release script in an isolated Git repository with a local bare remote. Missing, invalid, iteration-only and stale records must block release. Advance the reviewed tip during confirmation and require rejection before merge. Verify a fresh fixture review permits the expected metadata, annotated tag, matching main and dev tips, and clean next branch. |
 | Q5 · Library | Run the [browser and lifecycle checks](testing.md) across all supported views. Verify a temporary installed copy in Chrome and Qt WebEngine without the source tree. Inspect symbols, direction, layout and desktop navigation. |
