@@ -32,7 +32,7 @@ class LibraryLifecycle(unittest.TestCase):
 
     def copy_source(self):
         copy = self.base / 'source'
-        for name in [*install.COPY_FILES, 'scripts/check-cmdb.py']:
+        for name in [*install.COPY_FILES, 'scripts/check-cmdb.py', 'pyproject.toml']:
             (copy / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, copy / name)
         ref = Path('.agents/skills/bmforge-visualization/references/source/cmdb/cmdb/server/static/vendor')
@@ -73,7 +73,7 @@ class LibraryLifecycle(unittest.TestCase):
         self.library.apply('install')
         copy = self.copy_source()
         next_version = '9.8.7'
-        for name in (self.library.version_file, 'bmuml/bmuml.js'):
+        for name in (self.library.version_file, 'bmuml/bmuml.js', 'pyproject.toml'):
             path = copy / name
             path.write_text(path.read_text().replace(self.version, next_version, 1))
         upgrade = install.Installation(copy, destination=self.target)
@@ -90,6 +90,15 @@ class LibraryLifecycle(unittest.TestCase):
         upgrade.apply('upgrade')
         self.assertEqual(self.marker.read_text().strip(), next_version)
         self.assertIn(next_version, (self.target / 'bmuml/bmuml.js').read_text())
+
+    def test_package_version_mismatch_before_mutation(self):
+        copy = self.copy_source()
+        project = copy / 'pyproject.toml'
+        project.write_text(project.read_text().replace(self.version, '9.8.7', 1))
+        other = install.Installation(copy, destination=self.target)
+        with self.assertRaisesRegex(ValueError, 'Python package and CMDB versions disagree'):
+            other.apply('install')
+        self.assertFalse(self.target.exists())
 
     def test_missing_and_changed_files_refused_before_mutation(self):
         copy = self.copy_source()

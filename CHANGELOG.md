@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Summary
+
+Release tags now trigger a GitHub Actions workflow that builds and verifies
+BMUml for PyPI. Python applications can load the offline assets from their
+own environment.
+
+### Added
+
+- Packaged the browser library, stylesheet, pinned Cytoscape.js and licenses
+  with Python paths for the stylesheet and scripts in load order.
+- Added a native install check and regression test for mismatched Python
+  package and CMDB versions.
+- Added a separate PyPI upload job that receives the tested wheel and
+  source archive only after version, asset and license checks pass.
+- Documented pip installation, desktop resource paths and how to verify
+  PyPI publication independently of the Git release.
+
 ## [1.0.0] - 2026-12-20 @ 18:59
 
 ### Summary

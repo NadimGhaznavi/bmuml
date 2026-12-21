@@ -1,4 +1,4 @@
-# UC-INSTALLATION · Install and retire the BMUml library
+# UC-INSTALLATION · Publish, install and retire the BMUml library
 
 [UC-001](../UC-001.md) · [Installation 0.2.0](../../../.agents/skills/bmforge-installation/references/specification.md) · [Credential policy](credentials.md)
 
@@ -9,7 +9,44 @@ at runtime. A failed upgrade must leave the last successful version marker
 unchanged. BMUml has one library role and owns no service, database, server,
 application state, Python environment or credentials.
 
-## Operations
+## Python application dependencies
+
+For [UC-002](../UC-002.md), a Python host can install the same browser files
+in its own environment. The [package metadata](../../../pyproject.toml)
+lists the Python modules and browser resources explicitly. The
+[package interface](../../../bmuml/__init__.py) exposes the asset directory,
+stylesheet, scripts in load order and library version. See the
+[consumer example](../../../README.md#install-for-a-python-application).
+
+Use `python -m pip install bmuml`, `python -m pip install --upgrade bmuml`
+and `python -m pip uninstall bmuml` in the consuming environment.
+Pip owns those files. It leaves the native installation, its manifest,
+version marker and application credentials alone.
+
+## Release publication
+
+The owner requested automatic PyPI publication on releases. The existing
+[release script](../../../scripts/new-release.sh) checks and updates
+`[project].version` together with the browser and CMDB versions. Keep
+the literal version in the project's current format. Use a PyPI-compatible
+version such as `X.Y.Z`. Local build metadata is rejected for publication.
+
+After the [release checkpoint](checkpoint.md), the normal `dl publish`
+command pushes the annotated version tag. Creation of a `v*.*.*` tag
+triggers the [GitHub Actions workflow](../../../.github/workflows/pypi-publish.yml).
+It verifies pins and native tests, builds a source archive, builds the
+wheel from that archive, installs it and [checks the distribution](../../../tests/check_distribution.py).
+Only the verified files pass to a separate job with access to the
+[upload credential](credentials.md). Branch pushes do not publish packages.
+
+The Git push and PyPI upload have separate outcomes. Confirm the workflow
+and both files on PyPI for the expected version before updating a consumer.
+If upload fails, inspect the run and check which files reached PyPI before
+retrying. Retry the failed job for a transient failure with no uploaded
+files. Never move or recreate an existing tag. Use a new release for a
+corrected distribution. Tags predating the workflow have no automatic upload.
+
+## Native operations
 
 Run the wrappers from the source checkout. They use Bash and Python 3.10+
 for maintenance. Supply `--check` to each command for a read-only preview.
