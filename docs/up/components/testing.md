@@ -150,3 +150,30 @@ uninstalled BMUml, Python could no longer find the package.
 
 The release maintainer still needs the first real tag run to verify
 GitHub Actions, token authorization and the files served by PyPI.
+
+## GitHub Pages
+
+[UC-GITHUB-PAGES](github-pages.md) adds a documentation host for the
+existing diagrams. To exercise the widget without Jekyll, run
+`python3 -B tests/preview_gallery.py > /tmp/bmuml-gallery.html` from
+the checkout. Open `file:///tmp/bmuml-gallery.html` for manual exploration
+or append `?check` for the [browser assertions](../../../tests/gallery.js).
+The [preview](../../../tests/preview_gallery.py) references local assets
+and checks the gallery independently of the published theme.
+
+| Case | Procedure and expected result |
+| --- | --- |
+| WEB-01 | Switch through all eight types, the two additional sequence examples and Compare runs. Check each title, input and keyboard option count. Fit must reveal all labels, including on a narrow phone. |
+| WEB-02 | Follow Inspect result to Sequence, then Find result into Analysis class. Follow Test Result into both comparison instances. Switch back to Use case and click the visible Inspect result label after the extra controls disappear. Verify the selection. |
+| WEB-03 | Check the YAML, main-only guards, deployment order, domain, shared theme, author, MyCount, English keys and logo. Run the staging step in a temporary directory. Compare the browser assets and licenses and test the workflow check against a missing or altered file. |
+| WEB-04 | Open the guide from the homepage and follow the return link. Block Cytoscape.js or turn off JavaScript. The gallery must explain the missing prerequisite and the guide must remain accessible. |
+
+### Local evaluation
+
+On Linux with Chrome 159, the working tree based on `4e80e7a` passed the
+gallery checks at 320, 390, 768 and 1440 CSS pixels. A pointer offset after
+leaving a multi-example view was reproduced, fixed and retested. Dense
+diagrams can open in part on phones. Fit showed all labels in every view.
+The preview exercised local assets with substituted site URLs and a test
+layout. The GitHub build, shared theme and live domain require separate
+[publication evidence](github-pages.md#acceptance).

@@ -13,7 +13,7 @@ dependencies = []
 
 [project.urls]
 Repository = "https://github.com/NadimGhaznavi/bmuml"
-Documentation = "https://github.com/NadimGhaznavi/bmuml#readme"
+Documentation = "https://bmuml.osoyalce.com/pages/guide.html"
 Changelog = "https://github.com/NadimGhaznavi/bmuml/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
