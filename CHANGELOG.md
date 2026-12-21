@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20 @ 19:16
+
 ### Summary
 
 Release tags now trigger a GitHub Actions workflow that builds and verifies
