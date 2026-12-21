@@ -16,11 +16,15 @@ arrow. The [review packet](review/BMUml-UC-001-review.pdf) and
 Run the [demo](../../demo/index.html) and [browser checks](../../tests/browser.html)
 locally. The example model is illustrative. BMForge owns the actual model.
 
+The [offline scenario preview](components/testing.md#scenario-diagrams)
+renders the editable BMUml JSON in both use cases and checks keyboard selection.
+
 ## Shared capabilities
 
 - [Visualization](components/visualization.md) records the graph dependency, presentation rules and source files.
 - [Graphics](components/graphics.md) covers static diagrams and artwork for BMUml documentation.
 - [Testing](components/testing.md) maps the goal and failure paths to required observations.
+- [DevLog](components/dl.md) tracks authorized work and release tags.
 - [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
 - [Installation](components/installation.md) and [credentials](components/credentials.md) cover PyPI publication, pip consumers and native offline delivery.
 - [GitHub Pages](components/github-pages.md) connects the interactive gallery, library guide and publishing workflow.

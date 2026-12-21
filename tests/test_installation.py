@@ -54,6 +54,7 @@ class LibraryLifecycle(unittest.TestCase):
         self.assertFalse(self.target.exists())
         for action in ('install', 'install', 'upgrade'):
             self.library.apply(action)
+            self.assertFalse((self.target / ".venv").exists())
             self.assertEqual(self.marker.read_text().strip(), self.version)
             wanted = set(install.COPY_FILES)
             self.assertEqual(set(json.loads(self.record.read_text())['files']), wanted)
@@ -126,9 +127,10 @@ class LibraryLifecycle(unittest.TestCase):
 
     def test_retained_unowned_files_and_collision(self):
         self.library.apply('install')
-        keep = self.target / 'personal'
+        keep = self.target / '.venv' / 'pyvenv.cfg'
+        keep.parent.mkdir()
         keep.write_text('survives')
-        for action in ('uninstall', 'uninstall', 'install', 'uninstall'):
+        for action in ('upgrade', 'uninstall', 'uninstall', 'install', 'uninstall'):
             self.library.apply(action)
             self.assertEqual(keep.read_text(), 'survives')
         self.assertFalse(self.marker.exists())

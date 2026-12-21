@@ -78,6 +78,12 @@ asking about every file. Pause for unapproved dependencies, architecture
 or material scope expansion. Permission to implement does not authorize
 commits, pushes, releases or deployments.
 
+Follow the pinned `.agents/skills/bmforge-dl/SKILL.md` for DevLog.
+Run `dl start` before starting or resuming authorized work. Use
+`dl commit` only when both commit and push are authorized, `dl merge`
+for approved local merges and `dl publish` for approved releases.
+Keep the release checkpoint and interactive confirmation.
+
 For EVERY completed logical change, including small code, tests, documentation,
 configuration and maintenance work, update `CHANGELOG.md` under the single
 `## [Unreleased]` heading before reporting completion or committing. Do not
@@ -86,8 +92,13 @@ feature, fix or operational improvement, even if only one change has occurred.
 Maintain one Summary heading per section. Follow the pinned
 `.agents/skills/bmforge-project/references/changelog-maintenance.md` guide.
 
-BMUml implements analysis collaborations for BMForge. Keep rendering
-browser-native and offline. Use the pinned visualization and testing
+BMUml implements analysis collaborations for BMForge.
+Use titled `json bmuml` fences for editable scenario diagrams. Explain
+the outcomes in prose and use the local package assets to verify them.
+BMUml provides the Python package referenced by the BMForge application
+template. Keep the library free of a dependency on itself.
+Keep rendering browser-native and offline. Use the pinned visualization
+and testing
 skills for changes to graph assets, layout, selection and acceptance.
 Keep the distribution's Cytoscape.js and license identical to the pin.
 See docs/up/UC-001.md and tests/browser.html.

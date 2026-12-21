@@ -177,3 +177,35 @@ diagrams can open in part on phones. Fit showed all labels in every view.
 The preview exercised local assets with substituted site URLs and a test
 layout. The GitHub build, shared theme and live domain require separate
 [publication evidence](github-pages.md#acceptance).
+
+## Scenario diagrams
+
+From the repository root run
+`python3 -B -m tests.preview_scenarios > /tmp/bmuml-scenarios.html`
+and open the file in a desktop browser. The [preview](../../../tests/preview_scenarios.py)
+reads the Markdown directly and loads this checkout’s package assets.
+
+- **UP-01** Check the four titles and compare the class view with
+  [UC-001.A](../UC-001.md#uc-001a--follow-a-scenario). Each link and
+  message names both endpoints. A message references exactly one link.
+- **UP-02** The preview steps through each sequence with Arrow Down and
+  Enter. Expect the selected message IDs in input order and the guard
+  on every alternative. Compare the branches with the prose. Missing
+  details preserve M4, invalid replacements preserve the previous scene
+  and only a valid projection reveals a new occurrence in [UC-002](../UC-002.md).
+
+### BMForge 0.35.0 iteration
+
+On Linux with Chrome 159, the working tree based on `adaefab` passed the
+four project previews, the browser suite and the 11-example gallery at
+1440 × 960. The four views in the pinned USDP guide, example and starter
+also rendered with the local library. The initial class view failed to
+render with nine relationships. Typed attributes now carry the endpoint
+references. General routing for that dense graph remains unverified.
+
+All nine lifecycle tests passed in temporary directories, including
+preservation of an unrelated virtual environment marker across upgrade
+and removal. WEB-03 passed with a simulated build directory, including
+rejection of an altered script. The guide links and theme settings were
+checked in source. The release maintainer still needs to verify the
+[rendered theme and live site](github-pages.md#acceptance) after publication.

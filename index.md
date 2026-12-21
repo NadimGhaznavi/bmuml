@@ -1,16 +1,12 @@
 ---
 title: "Interactive UML diagrams"
 layout: single
-classes: wide
-author_profile: true
 lang: en
 locale: en-US
 language_name: English
 translation_key: bmuml-home
 permalink: /
 ---
-
-![{{ site.title }} logo]({{ site.logo | relative_url }}){: .align-right width="148" height="148"}
 
 **BMUml** draws eight kinds of UML diagram in your browser.
 Explore the same test result from the architect’s first request to
@@ -79,7 +75,9 @@ focused, use the arrow keys to move, **Enter** to select and **Esc** to clear.
 
 ## Use BMUml in your project
 
-The [library guide]({{ site.baseurl }}{% link pages/guide.md %}) covers
+[Library guide]({{ '/pages/guide.html' | relative_url }}){: .btn}
+
+The guide covers
 installation, a first diagram and the JavaScript API. The examples run
 with local browser files and need no connection to BMForge.
 

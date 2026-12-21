@@ -2,6 +2,16 @@
 
 [Scenarios](../README.md) · [Checkpoint 0.1.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
+## 1.2.1 Aster
+
+Review the [Pages theme](github-pages.md), [scenario views](testing.md#scenario-diagrams),
+[native footprint](installation.md) and [DevLog workflow](dl.md) since
+`v1.2.0`. The browser library and vendor assets remain unchanged.
+Run Q1 through Q5 with all twelve pins, the package and website checks
+and UP-01 and UP-02. Rehearse `1.2.1 Aster` and `feat/maint-1.2.2`.
+Record results against the clean candidate in the local checkpoint.
+Verify remote refs and DevLog recording separately after publication.
+
 ## 1.2.0 Vermilion
 
 Review all work after `v1.1.1`. The [graphics pin and logo](graphics.md)

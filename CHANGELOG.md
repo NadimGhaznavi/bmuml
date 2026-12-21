@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+### Summary
+
+The gallery adopts the Bear & Moose theme. Maintainers can open BMUml’s
+own scenario diagrams with the same library used by the examples.
+
+### Added
+
+- Pinned the `bmforge-dl` skill at 0.1.0 for tracking authorized work and publishing releases
+  through the existing checkpoint and release script.
+
+### Changed
+
+- Refreshed all 11 pinned skills and the manager from BMForge 0.35.0
+  (`a3ffd1210119`).
+- Switched GitHub Pages to bmtheme, removed duplicate branding and made
+  guide links work under a site prefix.
+- Converted four scenario diagrams to editable BMUml JSON and added
+  offline checks for their message order and alternative outcomes.
+- Documented the BMForge Python consumer pin and checked that native
+  installs and upgrades leave Python environments alone.
+
 ## [1.2.0] - 2026-12-20 @ 20:05
 
 ### Summary

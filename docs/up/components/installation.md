@@ -1,6 +1,6 @@
 # UC-INSTALLATION · Publish, install and retire the BMUml library
 
-[UC-001](../UC-001.md) · [Installation 0.2.0](../../../.agents/skills/bmforge-installation/references/specification.md) · [Credential policy](credentials.md)
+[UC-001](../UC-001.md) · [Installation 0.3.0](../../../.agents/skills/bmforge-installation/references/specification.md) · [Credential policy](credentials.md)
 
 ## Use case
 
@@ -18,7 +18,12 @@ lists the Python modules and browser resources explicitly. The
 stylesheet, scripts in load order and library version. See the
 [consumer example](../../../pages/guide.md#install-for-a-python-application).
 
-Use `python -m pip install bmuml`, `python -m pip install --upgrade bmuml`
+BMForge Python applications pin `bmuml==1.2.0` in their requirements and
+check `import bmuml` in their own deployed environment. BMUml supplies
+that package. Its native payload has no Python runtime requirements,
+so installation creates no virtual environment or dependency on itself.
+
+For independent pip consumers use `python -m pip install bmuml`, `python -m pip install --upgrade bmuml`
 and `python -m pip uninstall bmuml` in the consuming environment.
 Pip owns those files. It leaves the native installation, its manifest,
 version marker and application credentials alone.
@@ -31,8 +36,8 @@ The owner requested automatic PyPI publication on releases. The existing
 the literal version in the project's current format. Use a PyPI-compatible
 version such as `X.Y.Z`. Local build metadata is rejected for publication.
 
-After the [release checkpoint](checkpoint.md), the normal `dl publish`
-command pushes the annotated version tag. Creation of a `v*.*.*` tag
+After the [release checkpoint](checkpoint.md), [DevLog](dl.md) runs
+`scripts/new-release.sh` through `dl publish`. The script pushes the annotated version tag. Creation of a `v*.*.*` tag
 triggers the [GitHub Actions workflow](../../../.github/workflows/pypi-publish.yml).
 It verifies pins and native tests, builds a source archive, builds the
 wheel from that archive, installs it and [checks the distribution](../../../tests/check_distribution.py).
