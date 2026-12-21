@@ -2,7 +2,27 @@
 
 [Scenarios](../README.md) · [Checkpoint 0.1.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
-## Changes since 1.1.0 Sage
+## 1.2.0 Vermilion
+
+Review all work after `v1.1.1`. The [graphics pin and logo](graphics.md)
+and [GitHub Pages site](github-pages.md) support documentation. The
+gallery shares [UC-002](../UC-002.md) examples with the offline demo.
+Keep the demo independent of the site and the distributable graph assets
+independent of the skill. The new workflow stages those assets from the
+checkout. The library, native payload and credentials remain unchanged.
+
+The [library guide](../../../pages/guide.md) now owns the installation
+and browser reference formerly in the README. Check the package links,
+both publishing triggers and the exclusion of tooling from Pages.
+Run Q1 through Q5 with all eleven pins, AC-01 through AC-19,
+[PKG-01 through PKG-04](testing.md#python-distribution) and
+[WEB-01 through WEB-04](testing.md#github-pages). Rehearse the requested
+1.2.0 version, Vermilion codename and next branch `feat/maint-1.2.1`.
+Record the exact clean
+commit and its results in the local checkpoint only. GitHub publication,
+live HTTPS, PyPI delivery and BMForge host integration are separate checks.
+
+## 1.1.1 Umber
 
 Review the [GitHub Pages pin](github-pages.md) and the
 [sequence fragments](../UC-002.md) against `v1.1.0`. Verify that the

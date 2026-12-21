@@ -4,13 +4,22 @@
 
 ### Summary
 
-Maintainers can now prepare static diagrams for BMUml documentation
-offline using Bear & Moose templates.
+The BMUml site pairs a live diagram gallery with a library guide.
+Maintainers can also prepare static diagrams offline using Bear & Moose templates.
 
 ### Added
 
 - Pinned `bmforge-graphics` 0.1.0 and linked its SVG templates and
   composition tool from the project scenarios.
+- Added a GitHub Pages site for `bmuml.osoyalce.com` with a neon Bear &
+  Moose logo and a publishing workflow restricted to `main`.
+- Made all eight diagram types and 11 examples interactive on the homepage,
+  with links between records and the input data for each view.
+- Moved installation instructions and the browser API from the README to
+  the library guide. The README now links directly to the project site.
+- Added an offline gallery preview and tests for pointer selection,
+  navigation between diagrams and multiple instances of one record.
+  The Pages workflow checks the generated pages and assets before upload.
 
 ## [1.1.1] - 2026-12-20 @ 19:40
 

@@ -1,37 +1,42 @@
-# UC-GITHUB-PAGES · Find a published guide
+# UC-GITHUB-PAGES · Explore BMUml diagrams
 
 [Project scenarios](../README.md) · [bmforge-github-pages](../../../.agents/skills/bmforge-github-pages/references/specification.md) `0.1.0` · [Pin](../../../.agents/bmforge/lock.json)
 
-The owner requested installation of the GitHub Pages skill for BMUml.
-The site described below is a proposal. The [project README](../../../README.md)
-remains the entry point for installation and browser API documentation.
-
 ## Use case
 
-A reader follows a project link to a guide and can return to the home page. Missing assets or dead navigation block acceptance.
-
-[Analysis](#analysis) · [Design](#design) · [Artifacts](#artifacts) · [Acceptance](#acceptance)
-
-## Analysis
-
-The project supplies its content and identity. The site connects guides and provides consistent navigation.
+The owner requested a GitHub Pages showcase at
+[bmuml.osoyalce.com](https://bmuml.osoyalce.com), a neon logo in the
+BMDynIP style and a short [README](../../../README.md) linking to it.
+A reader explores all eight diagram types, follows an element to another
+view and opens the guide to build a diagram. The guide and return link
+must remain usable even if the interactive example cannot load.
 
 ## Design
 
-Use the shared Jekyll theme, a project logo, front matter and base URL aware links. Separate source review from authorized publication.
+The gallery uses the [offline examples](../../../demo/scenarios.js) and
+the [library](../../../bmuml/bmuml.js) from the same revision. As in
+[UC-002](../UC-002.md), the host indexes references and lets readers
+choose an occurrence. The two Test Result instances have distinct links.
+When a new example moves the graph surface, the gallery mounts the diagram
+after arranging the controls so the pointer still hits the visible label.
 
-**Pinned references only** — [`_config.yml`](../../../.agents/skills/bmforge-github-pages/assets/_config.yml) · [`jekyll-gh-pages.yml`](../../../.agents/skills/bmforge-github-pages/assets/jekyll-gh-pages.yml)
-
-## Acceptance
-
-Follow the guide and return links, inspect the title and logo, and record live publication checks separately.
-
-Site checks remain open until a site exists.
+The [workflow](../../../.github/workflows/jekyll-gh-pages.yml) stages only
+the browser library, stylesheet, Cytoscape.js, both licenses and sample data
+in `pages/dist/`. Jekyll builds the root and the workflow checks the pages
+and asset bytes before uploading. Pushes to `main` and manual runs on
+`main` can deploy. The [PyPI workflow](../../../.github/workflows/pypi-publish.yml)
+runs separately on release tags.
 
 ## Artifacts
 
-The [skill](../../../.agents/skills/bmforge-github-pages/SKILL.md) includes
-an [entry page template](../../../.agents/skills/bmforge-github-pages/assets/index.md)
-and a [publishing guide](../../../.agents/skills/bmforge-github-pages/references/github-pages-publishing.md).
-Run `python3 .agents/bmforge/manage.py verify --project .` to check the
-installed files against the lock.
+- [Gallery](../../../index.md), [controls](../../../pages/gallery.js), [gallery styles](../../../pages/gallery.css) and [library guide](../../../pages/guide.md)
+- [Site configuration](../../../_config.yml), [navigation](../../../_data/navigation.yml), [domain](../../../CNAME) and [logo](graphics.md#bmuml-logo)
+- [Publishing guide](../../../.agents/skills/bmforge-github-pages/references/github-pages-publishing.md)
+
+## Acceptance
+
+See the [gallery checks](testing.md#github-pages) for local evidence.
+After an authorized publication the maintainer must verify the build and
+deployment jobs, custom domain and HTTPS, the dark wide layout and sidebar,
+both logo placements, the gallery and guide on desktop and mobile, and
+the `bmuml` MyCount site identifier.

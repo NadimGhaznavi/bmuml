@@ -1,0 +1,96 @@
+# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.1.0
+remote_theme: "NadimGhaznavi/minimal-mistakes"
+minimal_mistakes_skin: "dark"
+
+title: "BMUml"
+title_separator: "-"
+name: "BMUml"
+description: "Explore eight kinds of interactive UML diagram with BMUml, the offline browser library for BMForge."
+locale: "en-US"
+url: "https://bmuml.osoyalce.com"
+baseurl: ""
+repository: "NadimGhaznavi/bmuml"
+logo: "/pages/images/bmuml-logo.png"
+
+mycount:
+  endpoint: "https://count.osoyalce.com/count"
+  site: "bmuml"
+multilingual:
+  enabled: true
+  default_lang: en
+
+author:
+  name: "Nadim-Daniel Ghaznavi"
+  bio: "Creator"
+  location: "Hamilton, ON"
+  email: ""
+  links:
+    - label: "GitHub"
+      icon: "fab fa-fw fa-github"
+      url: "https://github.com/NadimGhaznavi"
+    - label: "My Website"
+      icon: "fas fa-fw fa-link"
+      url: "https://www.osoyalce.com/"
+footer:
+  since: "2026"
+
+include:
+  - pages
+exclude:
+  - .agents
+  - .github
+  - bmuml
+  - demo
+  - docs
+  - credentials.json
+  - MANIFEST.in
+  - AGENTS.md
+  - README.md
+  - LICENSE
+  - scripts
+  - tests
+  - templates
+  - components
+  - skills
+  - vendor
+  - node_modules
+  - Gemfile
+  - Gemfile.lock
+  - pyproject.toml
+  - package.json
+  - package-lock.json
+encoding: "utf-8"
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+  toc_levels: 1..6
+sass:
+  style: compressed
+plugins:
+  - jekyll-paginate
+  - jekyll-sitemap
+  - jekyll-gist
+  - jekyll-feed
+  - jekyll-include-cache
+
+defaults:
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: single
+      classes: wide
+      author_profile: true
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: single
+      classes: wide
+      author_profile: true
+      read_time: false
+      share: true
+      related: true
