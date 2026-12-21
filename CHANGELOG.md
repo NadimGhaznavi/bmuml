@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Summary
+
+BMUml maintainers can now use BMForge’s GitHub Pages templates and
+publishing guide offline.
+
+### Added
+
+- Pinned `bmforge-github-pages` 0.1.0 and linked its project scenario
+  from the documentation index.
+
 ## [1.1.0] - 2026-12-20 @ 19:16
 
 ### Summary
