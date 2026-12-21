@@ -7,6 +7,11 @@
 The gallery adopts the Bear & Moose theme. Maintainers can open BMUml’s
 own scenario diagrams with the same library used by the examples.
 
+### Added
+
+- Pinned the `bmforge-dl` skill at 0.1.0 for tracking authorized work and publishing releases
+  through the existing checkpoint and release script.
+
 ### Changed
 
 - Refreshed all 11 pinned skills and the manager from BMForge 0.35.0

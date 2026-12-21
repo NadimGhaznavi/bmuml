@@ -36,8 +36,8 @@ The owner requested automatic PyPI publication on releases. The existing
 the literal version in the project's current format. Use a PyPI-compatible
 version such as `X.Y.Z`. Local build metadata is rejected for publication.
 
-After the [release checkpoint](checkpoint.md), the `scripts/new-release.sh`
-command pushes the annotated version tag. Creation of a `v*.*.*` tag
+After the [release checkpoint](checkpoint.md), [DevLog](dl.md) runs
+`scripts/new-release.sh` through `dl publish`. The script pushes the annotated version tag. Creation of a `v*.*.*` tag
 triggers the [GitHub Actions workflow](../../../.github/workflows/pypi-publish.yml).
 It verifies pins and native tests, builds a source archive, builds the
 wheel from that archive, installs it and [checks the distribution](../../../tests/check_distribution.py).

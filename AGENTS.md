@@ -78,6 +78,12 @@ asking about every file. Pause for unapproved dependencies, architecture
 or material scope expansion. Permission to implement does not authorize
 commits, pushes, releases or deployments.
 
+Follow the pinned `.agents/skills/bmforge-dl/SKILL.md` for DevLog.
+Run `dl start` before starting or resuming authorized work. Use
+`dl commit` only when both commit and push are authorized, `dl merge`
+for approved local merges and `dl publish` for approved releases.
+Keep the release checkpoint and interactive confirmation.
+
 For EVERY completed logical change, including small code, tests, documentation,
 configuration and maintenance work, update `CHANGELOG.md` under the single
 `## [Unreleased]` heading before reporting completion or committing. Do not
