@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 import tempfile
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
 
 PROJECT_NAME = "BMUml"
 VENDOR = "bmuml/vendor"

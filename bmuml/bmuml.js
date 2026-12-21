@@ -2,7 +2,7 @@
 ((window, engine) => {
   'use strict';
 
-  const VERSION = '1.2.0';
+  const VERSION = '1.2.1';
   const roles = ['actor', 'boundary', 'control', 'entity'];
   const diagramTypes = {
     collaboration: 'collaboration', useCase: 'use-case', analysis: 'analysis-class',

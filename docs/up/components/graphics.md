@@ -13,7 +13,7 @@ the [GitHub Pages site](github-pages.md) with the built-in image generator.
 The owner requested a neon badge. The reference
 was BMDynIP's `pages/images/bmdynip-logo.png`. The mark shows a bear and
 moose above a cyan class diagram, with the BMUml name in orange. Both the
-masthead and homepage use this one file. Inspection on the dark background
+masthead and favicon use this one file. Inspection on the dark background
 at 48 and 124 pixels confirmed a visible silhouette and an intact rim.
 The masthead also displays the name as text for small sizes.
 

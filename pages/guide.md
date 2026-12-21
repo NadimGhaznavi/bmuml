@@ -12,7 +12,7 @@ UML diagram and lets an architect follow a selection to the underlying
 USDP record and back to each place it appears. BMForge owns the records,
 the relationships between them and the choice of views.
 
-Try the [interactive diagrams]({{ site.baseurl }}{% link index.md %}) or
+Try the [interactive diagrams]({{ '/' | relative_url }}) or
 open `demo/index.html` directly from a [source checkout](https://github.com/NadimGhaznavi/bmuml).
 The offline demo also lets you search by model record.
 Start with **Inspect result** and follow **Sequence** under **Appears in**.
@@ -23,11 +23,12 @@ illustrative model. It makes no connection to a BMForge installation.
 
 ## Install for a Python application
 
-Starting with the first release published to PyPI, add `bmuml` to the
-application's dependencies or install it in its virtual environment.
+For a BMForge Python application, add `bmuml==1.2.0` to `requirements.txt`
+and include `bmuml` in the installer’s `RUNTIME_IMPORTS`. Install the
+requirements in the application’s virtual environment.
 
 ```sh
-python -m pip install bmuml
+python -m pip install -r requirements.txt
 ```
 
 For an unreleased checkout, use `python -m pip install .` from the repository
@@ -233,4 +234,4 @@ copies the library and license files with version and ownership records.
 
 ---
 
-[Documentation index]({{ site.baseurl }}{% link index.md %})
+[Documentation index]({{ '/' | relative_url }})
