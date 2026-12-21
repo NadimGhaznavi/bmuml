@@ -2,11 +2,11 @@ from typing import Final
 
 
 class DBMUml:
-    VERSION: Final[str] = "1.1.0"
+    VERSION: Final[str] = "1.1.1"
     CMDB_TYPE: Final[str] = "application"
     CMDB_SUBTYPE: Final[str] = "Application"
     CMDB_SUPPLIER: Final[str] = "Nadim-Daniel"
-    CMDB_CODENAME: Final[str] = "Sage"
+    CMDB_CODENAME: Final[str] = "Umber"
     CMDB_COMPONENTS = ()
     CMDB_DATABASES = ()
     # Declare every owned listener; runtime defaults must use these bindings.

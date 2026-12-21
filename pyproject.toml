@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bmuml"
-version = "1.1.0"
+version = "1.1.1"
 description = "Offline UML diagrams and USDP model navigation for BMForge applications"
 readme = "docs/pypi.md"
 requires-python = ">=3.10"

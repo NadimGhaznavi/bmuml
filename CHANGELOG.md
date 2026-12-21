@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-20 @ 19:40
+
 ### Summary
 
 Sequence diagrams now show which replies are alternatives and which
