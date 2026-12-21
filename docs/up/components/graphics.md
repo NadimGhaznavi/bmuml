@@ -2,7 +2,9 @@
 
 [Project scenarios](../README.md) · [bmforge-graphics](../../../.agents/skills/bmforge-graphics/references/specification.md) `0.1.0` · [Pin](../../../.agents/bmforge/lock.json)
 
-**Starter · unverified.** Confirm the project goal and record the decision before treating it as approved.
+BMUml includes the graphics skill for offline documentation work. The
+review below is proposed for future artwork. [Visualization](visualization.md)
+covers the interactive diagrams in the browser.
 
 ## Use case
 
@@ -24,8 +26,12 @@ Keep the editable drawing in the project and compose the finished SVG with the a
 
 Trace each arrow back to evidence and inspect the rendered result for legibility, clipping and unintended external references.
 
-**Evidence** — Not run. Link tests and record the revision and observed results.
+Run `python3 .agents/bmforge/manage.py verify --project .` to check the
+installed files against the lock. Artwork review remains open until a
+project diagram is created.
 
 ## Artifacts
 
-Link the editable source, supporting scenario, finished diagram and review.
+The [skill](../../../.agents/skills/bmforge-graphics/SKILL.md) includes
+[editable SVG templates](../../../.agents/skills/bmforge-graphics/assets/bear-and-moose/templates/)
+and [diagram conventions](../../../.agents/skills/bmforge-graphics/references/diagram-conventions.md).

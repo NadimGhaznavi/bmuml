@@ -19,6 +19,7 @@ locally. The example model is illustrative. BMForge owns the actual model.
 ## Shared capabilities
 
 - [Visualization](components/visualization.md) records the graph dependency, presentation rules and source files.
+- [Graphics](components/graphics.md) covers static diagrams and artwork for BMUml documentation.
 - [Testing](components/testing.md) maps the goal and failure paths to required observations.
 - [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
 - [Installation](components/installation.md) and [credentials](components/credentials.md) cover PyPI publication, pip consumers and native offline delivery.

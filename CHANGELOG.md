@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Summary
+
+Maintainers can now prepare static diagrams for BMUml documentation
+offline using Bear & Moose templates.
+
+### Added
+
+- Pinned `bmforge-graphics` 0.1.0 and linked its SVG templates and
+  composition tool from the project scenarios.
+
 ## [1.1.1] - 2026-12-20 @ 19:40
 
 ### Summary
