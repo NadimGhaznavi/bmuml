@@ -1,6 +1,6 @@
 # UC-GITHUB-PAGES · Explore BMUml diagrams
 
-[Project scenarios](../README.md) · [bmforge-github-pages](../../../.agents/skills/bmforge-github-pages/references/specification.md) `0.1.0` · [Pin](../../../.agents/bmforge/lock.json)
+[Project scenarios](../README.md) · [bmforge-github-pages](../../../.agents/skills/bmforge-github-pages/references/specification.md) `0.2.0` · [Pin](../../../.agents/bmforge/lock.json)
 
 ## Use case
 
@@ -37,6 +37,6 @@ runs separately on release tags.
 
 See the [gallery checks](testing.md#github-pages) for local evidence.
 After an authorized publication the maintainer must verify the build and
-deployment jobs, custom domain and HTTPS, the dark wide layout and sidebar,
-both logo placements, the gallery and guide on desktop and mobile, and
+deployment jobs, custom domain and HTTPS, the bmtheme stylesheet, masthead logo and favicon,
+keyboard access, button contrast, the responsive author profile, the gallery and guide on desktop and mobile, and
 the `bmuml` MyCount site identifier.

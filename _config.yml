@@ -1,10 +1,8 @@
-# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.1.0
-remote_theme: "NadimGhaznavi/minimal-mistakes"
-minimal_mistakes_skin: "dark"
+# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.2.0
+remote_theme: "NadimGhaznavi/bmtheme"
 
 title: "BMUml"
-title_separator: "-"
-name: "BMUml"
+subtitle: "Offline UML diagrams for BMForge"
 description: "Explore eight kinds of interactive UML diagram with BMUml, the offline browser library for BMForge."
 locale: "en-US"
 url: "https://bmuml.osoyalce.com"
@@ -26,13 +24,9 @@ author:
   email: ""
   links:
     - label: "GitHub"
-      icon: "fab fa-fw fa-github"
       url: "https://github.com/NadimGhaznavi"
     - label: "My Website"
-      icon: "fas fa-fw fa-link"
       url: "https://www.osoyalce.com/"
-footer:
-  since: "2026"
 
 include:
   - pages
@@ -82,15 +76,8 @@ defaults:
       type: pages
     values:
       layout: single
-      classes: wide
-      author_profile: true
   - scope:
       path: ""
       type: posts
     values:
       layout: single
-      classes: wide
-      author_profile: true
-      read_time: false
-      share: true
-      related: true

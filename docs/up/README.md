@@ -16,6 +16,9 @@ arrow. The [review packet](review/BMUml-UC-001-review.pdf) and
 Run the [demo](../../demo/index.html) and [browser checks](../../tests/browser.html)
 locally. The example model is illustrative. BMForge owns the actual model.
 
+The [offline scenario preview](components/testing.md#scenario-diagrams)
+renders the editable BMUml JSON in both use cases and checks keyboard selection.
+
 ## Shared capabilities
 
 - [Visualization](components/visualization.md) records the graph dependency, presentation rules and source files.

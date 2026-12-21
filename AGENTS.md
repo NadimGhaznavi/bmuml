@@ -86,8 +86,13 @@ feature, fix or operational improvement, even if only one change has occurred.
 Maintain one Summary heading per section. Follow the pinned
 `.agents/skills/bmforge-project/references/changelog-maintenance.md` guide.
 
-BMUml implements analysis collaborations for BMForge. Keep rendering
-browser-native and offline. Use the pinned visualization and testing
+BMUml implements analysis collaborations for BMForge.
+Use titled `json bmuml` fences for editable scenario diagrams. Explain
+the outcomes in prose and use the local package assets to verify them.
+BMUml provides the Python package referenced by the BMForge application
+template. Keep the library free of a dependency on itself.
+Keep rendering browser-native and offline. Use the pinned visualization
+and testing
 skills for changes to graph assets, layout, selection and acceptance.
 Keep the distribution's Cytoscape.js and license identical to the pin.
 See docs/up/UC-001.md and tests/browser.html.
