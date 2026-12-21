@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-21 @ 16:52
+
 ### Summary
 
 The gallery adopts the Bear & Moose theme. Maintainers can open BMUml’s
