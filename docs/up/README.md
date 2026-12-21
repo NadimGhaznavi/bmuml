@@ -21,5 +21,5 @@ locally. The example model is illustrative. BMForge owns the actual model.
 - [Visualization](components/visualization.md) records the graph dependency, presentation rules and source files.
 - [Testing](components/testing.md) maps the goal and failure paths to required observations.
 - [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
-- [Installation](components/installation.md) and [credentials](components/credentials.md) describe offline delivery.
+- [Installation](components/installation.md) and [credentials](components/credentials.md) cover PyPI publication, pip consumers and native offline delivery.
 - [Project](components/project.md), [constants](components/constants.md), [localization](components/localization.md) and [documentation](components/up-docs.md) describe shared conventions.

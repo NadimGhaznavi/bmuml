@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bmuml"
+version = "1.1.0"
+description = "Offline UML diagrams and USDP model navigation for BMForge applications"
+readme = "docs/pypi.md"
+requires-python = ">=3.10"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/NadimGhaznavi/bmuml"
+Documentation = "https://github.com/NadimGhaznavi/bmuml#readme"
+Changelog = "https://github.com/NadimGhaznavi/bmuml/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+packages = ["bmuml", "bmuml.constants"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+bmuml = ["bmuml.js", "bmuml.css", "vendor/cytoscape-3.34.3.min.js", "vendor/cytoscape-LICENSE"]
