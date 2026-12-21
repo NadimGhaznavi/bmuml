@@ -12,6 +12,33 @@ and activity refer to that step. Choose **Test Result** in **Find a record**
 and compare the two occurrences in **Compare runs**. The demo uses an
 illustrative model. It makes no connection to a BMForge installation.
 
+## Install for a Python application
+
+Starting with the first release published to PyPI, add `bmuml` to the
+application's dependencies or install it in its virtual environment.
+
+```sh
+python -m pip install bmuml
+```
+
+For an unreleased checkout, use `python -m pip install .` from this
+directory. The package has no Python runtime dependencies. It exposes
+absolute `pathlib.Path` objects for the local files, including the scripts
+in the order a browser needs them.
+
+```python
+from bmuml import ASSET_DIR, SCRIPTS, STYLESHEET
+
+stylesheet_url = STYLESHEET.as_uri()
+script_urls = [script.as_uri() for script in SCRIPTS]
+```
+
+Use the file URLs in a desktop web view with a local base URL. For an
+HTTP application, serve the stylesheet, scripts and vendor license from
+`ASSET_DIR` through the host's static file handler. Rendering stays in the
+browser. The [publication and installation guide](docs/up/components/installation.md)
+describes the separate pip and native installation lifecycles.
+
 ## Use in a browser
 
 Keep the [stylesheet](bmuml/bmuml.css), [library](bmuml/bmuml.js),

@@ -11,6 +11,9 @@ change a message number and verify selection follows its ID.
 optional model ID. The renderer groups the supported diagram types and
 relationship, activity and message kinds independently of displayed titles.
 
-The [release script](../../../scripts/new-release.sh) updates the library
-version and [BMUml metadata](../../../bmuml/constants/DBMUml.py) together.
+The [release script](../../../scripts/new-release.sh) updates the browser
+version, [Python package version](../../../pyproject.toml) and
+[BMUml metadata](../../../bmuml/constants/DBMUml.py) together.
 The [installer](../../../scripts/install.py) rejects disagreement before copying.
+The [distribution check](../../../tests/check_distribution.py) also compares
+the release tag with the installed package.

@@ -113,3 +113,31 @@ Additional checks covered one through ten, cycles and parallel relationships.
 These observations cover the example model and local browser runtimes.
 Live BMForge record resolution and screen reader speech remain unverified.
 No release review or production deployment was performed.
+
+## Python distribution
+
+The [installation scenario](installation.md#release-publication) requires
+the same assets for pip and native consumers. Before publishing, run the
+[workflow checks](../../../.github/workflows/pypi-publish.yml) in a clean
+Python 3.13 environment. The [package check](../../../tests/check_distribution.py)
+uses isolated mode so a checkout cannot satisfy the installed import.
+
+| Case | Procedure and required outcome |
+| --- | --- |
+| PKG-01 | Run the native lifecycle tests. Change only the package version in a disposable source fixture and require rejection before the destination exists. |
+| PKG-02 | Rehearse the release script against a disposable local remote. Verify that the tag, project, browser and CMDB versions advance together. Build the source archive and wheel with `python -m build` and install the wheel offline. Check both licenses, asset bytes, script order and the absence of runtime dependencies. |
+| PKG-03 | Run the package check separately with a mismatched tag, an extra distribution and a changed installed vendor license. Each must fail before the upload job can run. |
+| PKG-04 | Upgrade a disposable pip environment, put the browser checks and demo alongside its installed package and execute AC-01 through AC-16. Uninstall with pip and confirm the package is gone. |
+
+### Local evidence
+
+On the working tree based on `9356c7b`, the nine native tests passed.
+The synthetic release advanced 1.0.0 to 1.0.1 using a local bare remote.
+Both distributions passed strict Twine checks. Python 3.13.5 installed
+and upgraded the wheel from a local directory without an index. The
+three negative cases failed as expected. Chrome 159 and Qt WebEngine
+6.12.0 passed all 16 cases on the pip-installed files. After pip
+uninstalled BMUml, Python could no longer find the package.
+
+The release maintainer still needs the first real tag run to verify
+GitHub Actions, token authorization and the files served by PyPI.

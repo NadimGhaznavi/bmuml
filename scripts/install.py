@@ -96,6 +96,22 @@ class Installation:
         library = (self.checkout / "bmuml/bmuml.js").read_text()
         if f"const VERSION = '{self.metadata['VERSION']}';" not in library:
             raise ValueError("Browser library and CMDB versions disagree")
+        # The release script maintains one literal [project] version. Keep
+        # the native installer usable on Python 3.10 without a TOML dependency.
+        metadata_path = self.checkout / "pyproject.toml"
+        reject_symlinks(metadata_path)
+        versions = []
+        in_project = False
+        for line in metadata_path.read_text().splitlines():
+            line = line.partition("#")[0].strip()
+            if line.startswith("["):
+                in_project = line == "[project]"
+            key, _, value = line.partition("=")
+            if in_project and key.strip() == "version":
+                versions.append(value.strip())
+        version = self.metadata["VERSION"]
+        if len(versions) != 1 or versions[0] not in (f'"{version}"', f"'{version}'"):
+            raise ValueError("Python package and CMDB versions disagree")
         vendor = self.checkout / ".agents/skills/bmforge-visualization/references/source/cmdb/cmdb/server/static/vendor"
         for name in names:
             if name.startswith(VENDOR + "/"):
