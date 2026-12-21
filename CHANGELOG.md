@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20 @ 20:05
+
 ### Summary
 
 The BMUml site pairs a live diagram gallery with a library guide.
