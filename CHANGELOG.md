@@ -11,7 +11,8 @@ application. Library users keep the same dependency-free Python package.
 
 - Moved the SQL browser, UI, configuration example and installation checks
   into BMUml. Added `scripts/bmuml`, a separate desktop installer and
-  UC-003 with an isolated model fixture. Excluded the retired relay mode.
+  UC-003 with an isolated model fixture. The example uses BMUml’s CA path.
+  Excluded the retired relay mode.
 - Checked that the distributed library excludes the desktop package.
 
 ### Changed

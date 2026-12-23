@@ -30,4 +30,3 @@ class Configuration:
             raise ValueError(f"{self.path}: set the password environment variable {variable}")
         self.database = {key: value for key, value in database.items() if key != "password_env"}
         self.database["password"] = os.environ[variable]
-
