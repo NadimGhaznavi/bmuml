@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23 @ 03:02
+
 ### Summary
 
 Architects can browse the BMForge model with BMUml's read-only desktop
