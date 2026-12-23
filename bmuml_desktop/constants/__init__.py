@@ -1,0 +1,1 @@
+"""BMUml project constants."""

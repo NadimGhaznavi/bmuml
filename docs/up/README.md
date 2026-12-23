@@ -4,6 +4,10 @@
 
 ## Application goals
 
+[UC-003 · Browse the BMForge use-case model](UC-003.md) covers the
+read-only PySide6 executable and its independent installation.
+See the [Freesia review](review-1.3.0.md).
+
 [UC-002 · Follow a model record across diagrams](UC-002.md) covers the
 desktop workflow from use cases through analysis, design, components and
 deployment. Every view shares the same [model navigation contract](../../pages/guide.md#model-navigation).

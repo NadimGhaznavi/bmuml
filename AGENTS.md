@@ -79,7 +79,7 @@ or material scope expansion. Permission to implement does not authorize
 commits, pushes, releases or deployments.
 
 Follow the pinned `.agents/skills/bmforge-dl/SKILL.md` for DevLog.
-Run `dl start` before starting or resuming authorized work. Use
+Run `dl start` before every new or resumed task, including discussion, review and skill installation. Use
 `dl commit` only when both commit and push are authorized, `dl merge`
 for approved local merges and `dl publish` for approved releases.
 Keep the release checkpoint and interactive confirmation.
@@ -102,6 +102,12 @@ and testing
 skills for changes to graph assets, layout, selection and acceptance.
 Keep the distribution's Cytoscape.js and license identical to the pin.
 See docs/up/UC-001.md and tests/browser.html.
+
+For [UC-003](docs/up/UC-003.md), keep the SQL browser read-only. Keep
+`bmuml_desktop`, PySide6 and PyMySQL out of the library wheel. Use
+`scripts/bmuml` and the separate `scripts/desktop.py` lifecycle. Check
+desktop_tests with isolated model settings, offline wheels and Qt.
+Do not operate on live models or restore the retired relay workspace.
 
 The native installer owns a library payload, its manifest and the
 last-successful .deployment-version. Test with temporary destinations.
