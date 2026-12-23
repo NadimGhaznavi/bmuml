@@ -1,1 +1,4 @@
 prune tests
+
+prune desktop_tests
+prune bmuml_desktop
