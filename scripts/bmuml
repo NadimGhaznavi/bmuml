@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bmuml_launcher="$(readlink -f -- "${BASH_SOURCE[0]}")"
+bmuml_root="$(cd -- "$(dirname -- "$bmuml_launcher")/.." && pwd)"
+cd -- "$bmuml_root"
+exec "$bmuml_root/.venv/bin/python" -B -m bmuml_desktop "$@"

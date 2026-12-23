@@ -226,3 +226,6 @@ __marimo__/
 /_site/
 /.jekyll-cache/
 /.jekyll-metadata
+
+# Operator-owned desktop configuration
+/conf/bmforge.json

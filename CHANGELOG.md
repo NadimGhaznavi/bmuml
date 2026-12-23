@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Summary
+
+Architects can browse the BMForge model with BMUml's read-only desktop
+application. Library users keep the same dependency-free Python package.
+
+### Added
+
+- Moved the SQL browser, UI, configuration example and installation checks
+  into BMUml. Added `scripts/bmuml`, a separate desktop installer and
+  UC-003 with an isolated model fixture. Excluded the retired relay mode.
+- Checked that the distributed library excludes the desktop package.
+
+### Changed
+
+- Refreshed the 12 existing BMForge pins and manager from v0.36.4 and
+  pinned DB Server for the migrated canonical database manager.
+
 ## [1.2.1] - 2026-12-21 @ 16:52
 
 ### Summary

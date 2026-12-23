@@ -28,6 +28,8 @@ def check(tag: str, dist: Path) -> None:
     if bmuml.ASSET_DIR == ROOT / "bmuml" or bmuml.ASSET_DIR != installed.locate_file("bmuml"):
         raise ValueError("Expected to import the installed wheel outside the checkout")
 
+    if any(str(path).startswith("bmuml_desktop/") for path in installed.files):
+        raise ValueError("Desktop code must stay out of the library wheel")
     base = f"bmuml-{normalized}"
     archive = dist / f"{base}.tar.gz"
     wheel = dist / f"{base}-py3-none-any.whl"

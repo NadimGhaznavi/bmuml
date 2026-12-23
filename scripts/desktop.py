@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source-file deployment baseline; configure project-specific work before use."""
+"""Install, upgrade or remove the BMUml desktop."""
 
 import argparse
 import importlib.util
@@ -13,24 +13,21 @@ import tempfile
 
 BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
 
-PROJECT_NAME = "__PROJECT_NAME__"
-# Turn this on only after implementing the project's full deployment contract.
-DEPLOYMENT_READY = False
-# Select this profile only for a container resource owner. No workload control.
-CONTAINER_RESOURCES = False
-# Exclusive application trees under BASE_DIR, separate from copied source.
-STATE_DIRS = ("conf", "data")
-COPY_TREES = ("__PROJECT_SLUG__", "scripts")
-COPY_FILES = ()
-# The application owns its Python packages, starting with BMUml.
-REQUIREMENTS_FILE = "requirements.txt"
+PROJECT_NAME = "BMUml"
+DEPLOYMENT_READY = True
+COPY_TREES = ("bmuml", "bmuml_desktop")
+COPY_FILES = (
+    "README.md", "LICENSE", "conf/bmforge.example.json", "scripts/bmuml",
+    "scripts/check-cmdb.py", "scripts/desktop.py",
+)
+REQUIREMENTS_FILE = "requirements-desktop.txt"
 VENV_DIR = ".venv"
 # Use the host interpreter, never an activated development checkout venv.
 SYSTEM_PYTHON = "/usr/bin/python3"
-# Adapt to the deployed application's service/client imports when enabling deployment.
-RUNTIME_IMPORTS = ("__PROJECT_SLUG__", "bmuml")
+RUNTIME_IMPORTS = ("bmuml", "bmuml_desktop.__main__", "bmuml_desktop.interface.BrowserWindow")
 MANIFEST = ".installation-manifest.json"
 VERSION_MARKER = ".deployment-version"
+COMMAND_DIR = Path('/usr/local/bin')
 
 
 def relative_path(name: str) -> str:
@@ -52,16 +49,20 @@ def reject_symlinks(path: Path) -> None:
 
 class Installation:
     def __init__(self, checkout: Path, *, destination: Path | None = None,
-                 run=None) -> None:
+                 run=None, configuration: Path | None = None,
+                 command_directory: Path | None = None) -> None:
         self.checkout = checkout.resolve()
         self.run = run or subprocess.run
+        self.configuration_source = configuration
         self.version_file = f"{PROJECT_NAME.lower()}/constants/D{PROJECT_NAME}.py"
         spec = importlib.util.spec_from_file_location('cmdb_checker', self.checkout / 'scripts/check-cmdb.py')
         checker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checker)
         self.metadata = checker.validate((self.checkout / self.version_file).read_text(),
                                          PROJECT_NAME, self.version_file)
-        self.destination = Path(destination if destination is not None else self.metadata['BASE_DIR']).absolute()
+        self.destination = Path(destination if destination is not None else self.metadata['BASE_DIR'] + '-desktop').absolute()
+        self.command = Path(command_directory if command_directory is not None else COMMAND_DIR).absolute() / 'bmuml'
+        self.command_target = self.destination / 'scripts/bmuml'
         reject_symlinks(self.destination)
         if (self.checkout.is_relative_to(self.destination)
                 or self.destination.is_relative_to(self.checkout)):
@@ -130,33 +131,70 @@ class Installation:
         previous = self.ownership.get("files")
         self.venv_owned = self.ownership.get("venv_owned", False)
         if action == 'upgrade' and not previous:
-            raise ValueError("No installation found; run install.sh first")
+            raise ValueError("No installation found; run desktop.py install first")
         current = [] if action == 'uninstall' else self.source_files()
         if previous is not None:
             for name in set(current) - set(previous):
                 if (self.destination / name).exists():
                     raise ValueError(f"New managed file would overwrite an unowned file: {name}")
-        self.state_dirs = [relative_path(name) for name in STATE_DIRS]
-        if any('/' in name or name == VENV_DIR for name in self.state_dirs):
-            raise ValueError("Use dedicated top-level state directories")
-        if previous and self.ownership.get("state_dirs") != self.state_dirs:
-            raise ValueError("State ownership does not match this installation")
-        for name in self.state_dirs:
-            tree = self.destination / name
-            reject_symlinks(tree)
-            if tree.exists() and (not previous or not tree.is_dir()):
-                raise ValueError(f"Unowned state directory: {tree}")
-            if any(Path(item).parts[0] == name for item in current):
-                raise ValueError(f"State overlaps the deployed payload: {tree}")
-            if action == 'uninstall' and tree.exists():
-                target = str(tree).replace(chr(92), r'\134').replace(' ', r'\040')
-                for line in Path('/proc/self/mountinfo').read_text().splitlines():
-                    mount = line.split()[4]
-                    if mount == target or mount.startswith(target + '/'):
-                        raise ValueError(f"Unmount state before uninstall: {tree}")
-                print(f"Destroy configuration and persistent data in {tree}")
         self.preflight_python(action)
+        self.preflight_command(action)
+        if action == 'uninstall' and previous:
+            live = self.destination / 'conf/bmforge.json'
+            reject_symlinks(live)
+            if live.exists():
+                if not live.is_file() or self.ownership.get('configuration_owned') is not True:
+                    raise ValueError('Cannot establish ownership of the live configuration')
+                previous = [*previous, 'conf/bmforge.json']
+            if self.command_owned:
+                print(f"Remove command {self.command}")
+        if action != 'uninstall' and REQUIREMENTS_FILE is not None:
+            self.preflight_configuration()
         return previous, current
+
+    def command_record(self) -> dict[str, str]:
+        return {'path': str(self.command), 'target': str(self.command_target)}
+
+    def preflight_command(self, action: str) -> None:
+        recorded = self.ownership.get('command')
+        expected = self.command_record()
+        if recorded is not None and recorded != expected:
+            raise ValueError('Installed command ownership does not match this installation')
+        self.command_owned = recorded == expected
+        if action == 'uninstall' and not self.command_owned:
+            return
+        reject_symlinks(self.command.parent)
+        if self.command.parent.exists() and not self.command.parent.is_dir():
+            raise ValueError(f'Command directory is not a directory: {self.command.parent}')
+        if os.path.lexists(self.command):
+            if (not self.command_owned or not self.command.is_symlink()
+                    or os.readlink(self.command) != str(self.command_target)):
+                raise ValueError(f'Refusing an unowned or replaced command: {self.command}')
+        if action != 'uninstall' and shutil.which('readlink') is None:
+            raise ValueError('Missing launcher prerequisite: readlink (GNU coreutils)')
+
+    def install_command(self) -> None:
+        self.command.parent.mkdir(parents=True, exist_ok=True)
+        if not self.command.is_symlink():
+            self.command.symlink_to(self.command_target)
+        if REQUIREMENTS_FILE is not None:
+            self.run([str(self.command), '--config', str(self.destination / 'conf/bmforge.json'), '--check'],
+                     check=True, cwd=self.destination, env=self.python_environment(), timeout=30)
+
+    def preflight_configuration(self) -> None:
+        target = self.destination / 'conf/bmforge.json'
+        reject_symlinks(target)
+        if target.exists() and self.ownership.get('configuration_owned') is not True:
+            raise ValueError("Refusing unowned installed configuration")
+        source = target if target.exists() else self.configuration_source
+        if source is None:
+            raise ValueError('First browser installation requires --config PATH to the database configuration')
+        spec = importlib.util.spec_from_file_location(
+            'browser_configuration', self.checkout / 'bmuml_desktop/interface/Configuration.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.Configuration(source)
+        self.configuration_source = Path(source)
 
     @staticmethod
     def python_environment() -> dict[str, str]:
@@ -228,6 +266,9 @@ class Installation:
                       '[import_module(name) for name in argv[1:]]',
                       *RUNTIME_IMPORTS],
                      check=True, cwd=self.destination, env=environment, timeout=30)
+        configuration = self.destination / 'conf/bmforge.json'
+        if not configuration.exists():
+            self.atomic_write(configuration, self.configuration_source.read_bytes())
 
     def atomic_write(self, path: Path, content: bytes, mode: int = 0o644) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -235,7 +276,7 @@ class Installation:
             if directory == self.destination.parent:
                 break
             directory.chmod(0o755)
-        descriptor, name = tempfile.mkstemp(prefix='.bmforge-install-', dir=path.parent)
+        descriptor, name = tempfile.mkstemp(prefix='.bmuml-install-', dir=path.parent)
         temporary = Path(name)
         try:
             with os.fdopen(descriptor, 'wb') as stream:
@@ -270,11 +311,8 @@ class Installation:
             return
         if action == 'uninstall':
             if previous is not None:
-                if previous:
-                    for name in self.state_dirs:
-                        tree = self.destination / name
-                        if tree.exists():
-                            shutil.rmtree(tree)
+                if self.command_owned and self.command.is_symlink():
+                    self.command.unlink()
                 self.remove_files(previous)
                 venv = self.destination / VENV_DIR
                 reject_symlinks(venv)
@@ -296,8 +334,10 @@ class Installation:
         # Keep ownership information for partial copies so a retry or uninstall can
         # account for new files. Advance the successful-version marker only last.
         owned = sorted(set(previous or ()) | set(names))
-        ownership = {'project': PROJECT_NAME, 'files': owned, 'state_dirs': self.state_dirs,
-                     'venv_owned': REQUIREMENTS_FILE is not None or self.venv_owned}
+        ownership = {'project': PROJECT_NAME, 'files': owned,
+                     'venv_owned': REQUIREMENTS_FILE is not None or self.venv_owned,
+                     'configuration_owned': REQUIREMENTS_FILE is not None,
+                     'command': self.command_record()}
         self.write_ownership(ownership)
         # Existing managed files may change before success; this is not rollback.
         for name in names:
@@ -305,6 +345,7 @@ class Installation:
             mode = 0o755 if source.stat().st_mode & 0o111 else 0o644
             self.atomic_write(self.destination / name, source.read_bytes(), mode)
         self.prepare_python()
+        self.install_command()
         self.remove_files(sorted(set(previous or ()) - set(names)))
         ownership['files'] = names
         self.write_ownership(ownership)
@@ -312,79 +353,29 @@ class Installation:
         print(f"{action}: {PROJECT_NAME} {self.metadata['VERSION']} deployed to {self.destination}.")
 
 
-def load_helper(name):
-    path = Path(__file__).resolve().with_name(name + '.py')
-    reject_symlinks(path)
-    spec = importlib.util.spec_from_file_location(name, path)
-    helper = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(helper)
-    return helper
-
-
-def lifecycle(args):
-    if not DEPLOYMENT_READY:
-        raise ValueError("Deployment is not configured")
-    credentials = load_helper('credentials')
-    if credentials.PROJECT != PROJECT_NAME.lower():
-        raise ValueError("Credential helper belongs to a different application")
-    mode = {'install': 'provision', 'upgrade': 'verify',
-            'uninstall': 'revoke' if args.decommission else 'retain'}[args.action]
-    root = Path(__file__).resolve().parents[1]
-    database = None
-    if CONTAINER_RESOURCES:
-        container = load_helper('container_tool')
-        cfg = container.recipe(root)
-        database = cfg['database']
-        if cfg['repository'] != credentials.PROJECT:
-            raise ValueError("Container repository and credential project differ")
-
-        def resources(check):
-            container.resources(cfg, args.action, args.dba_file, check=check,
-                                creating_login=check and args.action == 'install')
-    else:
-        native = Installation(root)
-        # A non-root preview must inventory the same files as the root operation.
-        credentials.FILE_ROOT = Path('/etc') / credentials.PROJECT / 'credentials'
-        if args.dba_file and args.dba_file.resolve().is_relative_to(native.destination):
-            raise ValueError("Store operator credentials outside the installation")
-
-        def resources(check):
-            native.apply(args.action, check=check)
-
-    # Check both sides before changing either. Credential ownership lives
-    # outside the installed payload so decommission also works after removal.
-    resources(True)
-    steps = credentials.prepare(mode, args.dba_file, expected_database=database)
-    if args.check:
-        return
-    if args.decommission:
-        credentials.confirm('decommission')
-    if mode == 'provision':
-        for apply in steps:
-            apply()
-    resources(False)
-    if mode == 'revoke':
-        for apply in steps:
-            apply()
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('action', choices=('install', 'upgrade', 'uninstall'))
     parser.add_argument('--check', action='store_true', help='Validate the operation without changing files')
-    parser.add_argument('--dba-file', type=Path, help='Private MariaDB operator options')
+    parser.add_argument('--config', type=Path,
+                        help='Database configuration for a first browser installation; existing configuration is preserved')
     parser.add_argument('--decommission', action='store_true',
                         help='Uninstall only. Also revoke owned credentials after confirmation')
     args = parser.parse_args()
     if args.decommission and args.action != 'uninstall':
         parser.error('--decommission requires uninstall')
-    if not CONTAINER_RESOURCES and not args.check and os.geteuid() != 0:
+    if not args.check and os.geteuid() != 0:
         parser.error('Run deployment as root; --check and --help do not require root')
-    if CONTAINER_RESOURCES:
-        os.umask(0o077)
     try:
-        lifecycle(args)
-    except (OSError, KeyError, ValueError, TypeError, SyntaxError, subprocess.SubprocessError) as error:
+        installation = Installation(Path(__file__).resolve().parents[1], configuration=args.config)
+        if args.action == 'uninstall':
+            print('Keep the separately administered model database and external login.')
+        if args.decommission and not args.check:
+            installation.apply('uninstall', check=True)
+            if input('Type BMUml to confirm decommission: ') != PROJECT_NAME:
+                raise ValueError('Confirmation required. No changes made')
+        installation.apply(args.action, check=args.check)
+    except (EOFError, OSError, ValueError, TypeError, SyntaxError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Deployment failed: {error}\n")
     return 0
 
