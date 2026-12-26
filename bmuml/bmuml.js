@@ -901,6 +901,19 @@
 
   const hosts = new WeakSet();
   let serial = 0;
+  // The pending keyboard choice belongs to the model, independent of its geometry.
+  function navigation(model, selected) {
+    const entries = [...model.items.values()];
+    let cursor = Math.max(0, entries.findIndex(e => e.id === selected));
+    return {
+      entries,
+      get index() { return cursor; },
+      get activeId() { return entries[cursor].id; },
+      focus(id) { cursor = entries.findIndex(e => e.id === id); },
+      move(delta) { cursor = (cursor + delta + entries.length) % entries.length; }
+    };
+  }
+
   function render(target, input) {
     let host = target;
     if (typeof target === 'string') {
@@ -933,7 +946,8 @@
     stage.setAttribute('aria-describedby', hint.id);
     stage.setAttribute('role', 'listbox');
     stage.tabIndex = 0;
-    let selected = null, cursor = 0, destroyed = false, marks, entries, focus;
+    let selected = null, keys = navigation(model, selected);
+    let destroyed = false, marks, focus;
     const cy = engine({
       container: graph, elements: [], layout: { name: 'preset', fit: false },
       autoungrabify: true, autounselectify: true, boxSelectionEnabled: false,
@@ -968,7 +982,7 @@
       const { x, y, w, h } = scene.extent;
       const scale = Math.min((stage.clientWidth - 36) / w, (stage.clientHeight - 36) / h, 1.35);
       const z = Math.max(readable ? 14 / 15 : cy.minZoom(), scale);
-      const anchor = readable && scale < z ? area(selected || entries[0].id) : { x, y };
+      const anchor = readable && scale < z ? area(selected || keys.entries[0].id) : { x, y };
       const center = (size, mid, length, point) => {
         const start = size / 2 - mid * z;
         if (length * z <= size - 36) return start;
@@ -988,8 +1002,8 @@
       return scene.labels.get(id) || scene.edges.find(e => e.item.id === id).anchor;
     }
     function showCursor(reveal = false) {
-      const b = area(entries[cursor].id);
-      stage.setAttribute('aria-activedescendant', prefix + cursor);
+      const b = area(keys.activeId);
+      stage.setAttribute('aria-activedescendant', prefix + keys.index);
       focus.setAttribute('x', b.x - b.w / 2 - 5); focus.setAttribute('y', b.y - b.h / 2 - 5);
       focus.setAttribute('width', b.w + 10); focus.setAttribute('height', b.h + 10);
       if (!reveal) return;
@@ -1021,8 +1035,7 @@
         mark.classList.toggle('bmu-selected', id === selected);
         mark.classList.toggle('bmu-near', related.has(id));
       }
-      entries.forEach((e, i) => list.children[i].setAttribute('aria-selected', String(e.id === selected)));
-      showCursor();
+      keys.entries.forEach((e, i) => list.children[i].setAttribute('aria-selected', String(e.id === selected)));
     }
     function notify() {
       const item = model.items.get(selected);
@@ -1033,7 +1046,7 @@
       if (id !== null && !model.items.has(id)) fail('UNKNOWN_ID', 'select', id);
       const changed = selected !== id;
       selected = id;
-      if (id !== null) cursor = entries.findIndex(e => e.id === id);
+      if (id !== null) keys.focus(id);
       highlight();
       showCursor(id !== null);
       if (changed) notify();
@@ -1041,7 +1054,7 @@
     function findModel(modelId) {
       live();
       text(modelId, 'modelId');
-      return entries.filter(item => item.modelId === modelId).map(item => item.id);
+      return keys.entries.filter(item => item.modelId === modelId).map(item => item.id);
     }
     function selectModel(modelId) {
       const matches = findModel(modelId);
@@ -1057,8 +1070,7 @@
       heading.textContent = model.title;
       stage.setAttribute('aria-label', model.title);
       list.replaceChildren();
-      entries = [...model.items.values()];
-      entries.forEach((e, i) => {
+      keys.entries.forEach((e, i) => {
         const option = html('div', list, '');
         option.id = prefix + i; option.setAttribute('role', 'option');
         const desc = e.type === 'message' ? [e.kind, e.number, e.label].filter(Boolean).join(' ') + `, from ${e.from} to ${e.to}` :
@@ -1069,8 +1081,8 @@
         const scope = model.guards?.get(e.id);
         option.textContent = e.type + ' ' + (scope ? `${scope.operator} [${scope.guard}] ` : '') + desc;
       });
-      cursor = Math.max(0, entries.findIndex(e => e.id === selected));
       highlight(); frame(true);
+      showCursor(document.activeElement === stage);
     }
     function update(value) {
       live();
@@ -1078,7 +1090,10 @@
       const prior = model.items.get(selected), replacement = next.items.get(selected);
       const clear = selected !== null && (prior.type !== replacement?.type || prior.modelId !== replacement?.modelId);
       if (clear) selected = null;
-      model = next; scene = plan; draw();
+      model = next;
+      scene = plan;
+      keys = navigation(model, selected);
+      draw();
       if (clear) notify();
     }
     cy.on('tap', event => {
@@ -1098,9 +1113,9 @@
       const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
       if (dir) {
         if (event.shiftKey) cy.panBy({ x: -48 * dir[0], y: -48 * dir[1] });
-        else { cursor = (cursor + dir[0] + dir[1] + entries.length) % entries.length; showCursor(true); }
+        else { keys.move(dir[0] + dir[1]); showCursor(true); }
       } else switch (event.key.toLowerCase()) {
-        case 'enter': case ' ': select(entries[cursor].id); break;
+        case 'enter': case ' ': select(keys.activeId); break;
         case 'escape': select(null); break;
         case '+': case '=': zoom(1.25); break;
         case '-': zoom(.8); break;

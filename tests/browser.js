@@ -298,6 +298,46 @@ async function fragments(diagram) {
   pass('AC-19 Reject malformed fragments without replacing the selected diagram');
 }
 
+async function resizeWithPendingChoice(diagram) {
+  a.style.width = '900px';
+  diagram.update(simple);
+  const stage = get('.bmu-stage');
+  stage.focus();
+  diagram.select('M2');
+  const changes = [];
+  const off = diagram.on('select', item => changes.push(item?.id));
+  const active = () => document.getElementById(stage.getAttribute('aria-activedescendant'));
+  press('ArrowDown');
+  check(active().textContent.includes('Read outcome'), 'pending M3');
+  // Observe the drawing itself so a delayed ResizeObserver cannot give a false pass.
+  const layer = get('svg > g');
+  const drawn = new Promise((resolve, reject) => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      clearTimeout(timeout);
+      resolve();
+    });
+    const timeout = setTimeout(() => { observer.disconnect(); reject(new Error('resize did not redraw')); }, 3000);
+    observer.observe(layer, { childList: true });
+  });
+  a.style.width = '600px';
+  await drawn;
+  await new Promise(resolve => requestAnimationFrame(resolve));
+  check(active().textContent.includes('Read outcome') && get('[aria-selected=true]').textContent.includes('Find result')
+    && !changes.length, 'resize keeps focus on M3 and selection on M2');
+  const outline = get('.bmu-focus').getBoundingClientRect();
+  const bounds = stage.getBoundingClientRect();
+  check(outline.left >= bounds.left && outline.right <= bounds.right &&
+    outline.top >= bounds.top && outline.bottom <= bounds.bottom, 'pending choice is visible');
+  press('Enter');
+  check(changes.length === 1 && changes[0] === 'M3', 'activate M3 exactly once after resize');
+  press('ArrowDown');
+  diagram.update(simple);
+  check(active() === get('[aria-selected=true]'), 'replacement resets cursor to retained selection');
+  off();
+  pass('AC-20 Pending keyboard choice survives a redraw');
+}
+
 async function run() {
   const original = JSON.stringify(simple);
   const diagram = bmuml.render('#a', freeze(simple));
@@ -420,6 +460,7 @@ async function run() {
   pass('AC-08 Inert text and frozen input');
   await projections(diagram);
   await fragments(diagram);
+  await resizeWithPendingChoice(diagram);
   const other = bmuml.render(b, simple);
   let otherEvents = 0;
   other.on('select', () => otherEvents++); other.select('a');

@@ -6,7 +6,19 @@
 
 Architects can follow all three use cases from the analysis model through
 design, deployment and tests. The offline preview includes 27 editable
-diagrams and all 13 pinned skills match BMForge v0.39.4.
+diagrams and all 13 pinned skills match BMForge v0.39.4. Desktop upgrades
+reject incomplete browser assets before changing the installation.
+The gallery retains the current view if a switch fails, and resizing a
+diagram keeps keyboard focus on the pending choice.
+
+### Fixed
+
+- Preserve keyboard focus independently of selection during redraw. Enter
+  selects the focused item even after the diagram changes size.
+- Prepare the next gallery example before retiring the previous diagram.
+  A layout error leaves the selection, navigation and controls available.
+- Check the desktop and library assets before copying files. Run the
+  installed launcher against the final payload before recording success.
 
 ### Added
 

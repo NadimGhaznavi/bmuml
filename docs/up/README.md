@@ -7,8 +7,8 @@ architect's goal. The [analysis model](analysis.md) follows each goal through
 the participating classes and their collaborations. Continue to the
 [design model](design.md), [implementation and deployment](architecture.md#artifacts)
 and [test model](components/testing.md) to see how to verify the outcome.
-The [implementation review](design.md#implementation-review) separates findings
-from proposed changes.
+The [implementation review](design.md#implementation-review) links the
+original findings to the changes and regression checks.
 
 ## Application goals
 

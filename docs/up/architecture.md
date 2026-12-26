@@ -95,6 +95,7 @@ decisions explain why a change can affect several scenarios at once.
 | --- | --- | --- |
 | Keep identity independent of geometry | `read` builds an item map. `layout` dispatches to collaboration, graph or sequence layout. `draw` builds the graph, annotations and options. | A resize can reroute a line without changing its ID. [AC-03–06](components/testing.md#cases-and-procedures), [AC-12](components/testing.md#model-navigation) |
 | Use one selection path | Tap hit testing, keyboard activation and explicit selection call `select`. `highlight` updates context. `notify` sends a copy or null when the ID changes. | Moving focus alone sends no selection. A second selection of the same item sends no duplicate event. [AC-05–06](components/testing.md#cases-and-procedures), [desktop navigation](components/testing.md#desktop-browser) |
+| Keep navigation across redraws | `navigation` holds the keyboard order and cursor for one validated model. Resize replaces the geometry and rebuilds the options. | Enter acts on the pending choice after resize. [AC-20](components/testing.md#refactor-verification) |
 | Validate before replacing | `update` reads and lays out the candidate before assigning the new model and scene. `destroy` detaches the observer, listeners, graph and owned DOM. | Invalid input cannot displace the working scene. A successful replacement retains a selection only for the same local ID, type and model ID. [AC-07–09](components/testing.md#cases-and-procedures), [AC-16 and AC-19](components/testing.md#model-navigation) |
 
 ## Artifacts

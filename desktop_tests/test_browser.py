@@ -86,6 +86,22 @@ class BrowserBoundaryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Empty browser asset.*app[.]js'):
                     page.render(sample_view())
 
+    def test_page_requires_a_readable_stylesheet_and_both_library_scripts(self):
+        import bmuml
+
+        page = UseCasePage(Localizer(DDesktop.LOCALES_DIR), 'en')
+        with TemporaryDirectory() as temporary:
+            for asset in (bmuml.STYLESHEET, *bmuml.SCRIPTS):
+                missing = Path(temporary) / asset.name
+                style = missing if asset == bmuml.STYLESHEET else bmuml.STYLESHEET
+                scripts = tuple(missing if path == asset else path for path in bmuml.SCRIPTS)
+                with self.subTest(asset=asset.name), patch.multiple(bmuml, STYLESHEET=style, SCRIPTS=scripts):
+                    with self.assertRaisesRegex(FileNotFoundError, asset.name):
+                        page.render(sample_view())
+                    missing.touch()
+                    with self.assertRaisesRegex(ValueError, 'Empty browser asset'):
+                        page.render(sample_view())
+
     def test_configuration_requires_explicit_secrets_and_valid_external_values(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / 'connection.json'

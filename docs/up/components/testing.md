@@ -32,6 +32,7 @@ and the branching fixture described in [UC-001](../UC-001.md).
 3. **AC-05 and AC-06**. Record the host panel events when selecting L2, M2
    and M4. Use different detail values for each. Repeat with a keyboard
    and by ID. Repeating a selection must be silent. Unsubscribe and repeat.
+   [AC-20](#refactor-verification) covers a resize between moving and activating focus.
 4. **AC-07 and AC-08**. Start with M4 selected in a valid view. Submit one
    defect at a time. Compare diagnostics and the original view, selection,
    camera and focus. Use frozen inputs with markup-like labels and inspect
@@ -168,6 +169,7 @@ and checks the gallery independently of the published theme.
 | WEB-02 | Follow Inspect result to Sequence, then Find result into Analysis class. Follow Test Result into both comparison instances. Switch back to Use case and click the visible Inspect result label after the extra controls disappear. Verify the selection. |
 | WEB-03 | Check the YAML, main-only guards, deployment order, domain, shared theme, author, MyCount, English keys and logo. Run the staging step in a temporary directory. Compare the browser assets and licenses and test the workflow check against a missing or altered file. |
 | WEB-04 | Open the guide from the homepage and follow the return link. Block Cytoscape.js or turn off JavaScript. The gallery must explain the missing prerequisite and the guide must remain accessible. |
+| WEB-05 | Force overlapping positions twice and follow a record after the failed switch. See [refactor verification](#refactor-verification). |
 
 ### Local evaluation
 
@@ -192,6 +194,7 @@ temporary destinations. The desktop and library have independent installers.
 | DESK-03 · [Two selection paths](../UC-003.md#analysis) | In [BrowserGuiTests](../../../desktop_tests/test_browser_gui.py) use overlapping actor and case IDs and a shared actor. Pick a second case by sidebar and return by keyboard. Compare the diagram selection, pressed button and displayed fields. Escape clears the highlight and retains the detail. |
 | DESK-04 · [Startup outcomes](../UC-003.md#startup-outcomes) | Omit and then empty the page script in a [temporary asset directory](../../../desktop_tests/test_browser.py). Require page creation to fail. In [Qt](../../../desktop_tests/test_browser_gui.py) open an empty snapshot, then one with an unnamed actor. Require an empty state for the first and a field diagnostic with no diagram for the second. Read the first case and switch to the second by sidebar. |
 | DESK-05 · [Deployment ownership](../UC-003.md#native-installation) | Run the [command checks](../../../desktop_tests/test_command.py) and [offline lifecycle](../../../desktop_tests/test_browser_lifecycle.py). Reject command collisions, preserve settings and the last successful marker on failure, retry and run the installed command without its source. Remove twice and compare the model. |
+| DESK-06 · [Browser assets](../design.md#desktop-assets) | Refuse incomplete source assets before copying and detect damage during cleanup before recording success. See [refactor verification](#refactor-verification). |
 
 ## Scenario diagrams
 
@@ -305,8 +308,8 @@ before and after Enter. Chrome and Qt WebEngine returned the active
 option to M2. Enter emitted no new selection. An earlier Chrome probe
 using only a timer reported M3, but did not establish that redraw had
 finished. Check the option replacement directly.
-The [proposed rule](../design.md#focus-after-resize) needs an architect's
-decision before it becomes an acceptance requirement.
+The subsequent [focus decision](../design.md#focus-after-resize) is
+covered by AC-20 below.
 
 **Baseline checks.** Headless Chrome 159 and offscreen Qt WebEngine
 6.12.0 rendered all 27 project diagrams with keyboard checks at 1440 × 960
@@ -316,6 +319,25 @@ nine library tests and 20 desktop tests with offline wheels and a private
 MariaDB socket. Qt reported graphics initialization warnings. The suites
 do not exercise the three targeted conditions above. No production
 installation, published site or live project was tested.
+
+#### Refactor verification
+
+Working tree based on `5e0d90a`. The three targeted checks reproduced
+the original failures before the fixes.
+
+| Case | Procedure and result |
+| --- | --- |
+| DESK-06 | [Installer tests](../../../desktop_tests/test_command.py) omit the renderer on first install and omit or empty each required asset on upgrade. Both preview and application refused before changing the destination. [Page tests](../../../desktop_tests/test_browser.py) rejected missing and empty library assets. In the [offline lifecycle](../../../desktop_tests/test_browser_lifecycle.py), emptying the installed renderer during cleanup failed the launcher check and preserved the version marker. A clean retry succeeded. |
+| WEB-05 | The [gallery test](../../../tests/gallery.js) gave two participants one fixed position. Both attempts reported `CONFLICT`, retained the same diagram, selection, controls, legend and data, and discarded the temporary elements. Following the next record succeeded and cleared the error. The pointer still hit the visible label after the variant buttons disappeared. |
+| AC-20 | The [browser test](../../../tests/browser.js) selected M2, moved to M3, resized from 900 to 600 pixels and observed the SVG redraw. M3 stayed visible and active, M2 stayed selected and Enter emitted M3 once. A later model replacement reset focus to the retained selection. |
+
+Chrome 159 and offscreen Qt WebEngine 6.12.0 passed AC-01 through AC-20,
+the 11-example gallery and all 27 diagrams. Both engines checked the
+gallery and diagrams at 640 and 1440 pixels wide. Chrome also checked
+the gallery at 320 and 390 pixels. Qt reported graphics initialization
+warnings. Python 3.13.5 passed 9 library tests and 22 desktop tests
+with offline wheels, temporary destinations and a private MariaDB socket.
+These checks cover local assets and disposable data only.
 
 ### Model review on the 1.3.0 codebase
 

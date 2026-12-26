@@ -218,6 +218,8 @@ or narrow the model to one scenario. Only sequence messages may have identical e
 
 Drag to pan and use the wheel or toolbar to zoom. Tab to the diagram, move
 focus with the arrow keys and select with Enter or Space. Escape clears.
+Resizing keeps focus on the item you reached with the arrow keys.
+Replacing a view moves focus to the retained selection or the first item.
 Shift with arrow keys pans. Plus and minus zoom, F fits and R resets.
 In a narrow pane, a complex view opens at a readable scale. Use Fit to
 see the whole diagram or select a step to bring it into view.

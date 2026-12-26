@@ -16,8 +16,8 @@ class UseCasePage:
         self.language = language
 
     def render(self, view):
-        for name in DDesktop.REQUIRED_ASSETS:
-            path = DDesktop.STATIC_DIR / name
+        page_assets = [DDesktop.STATIC_DIR / name for name in DDesktop.REQUIRED_ASSETS]
+        for path in (*page_assets, bmuml.STYLESHEET, *bmuml.SCRIPTS):
             with path.open("rb") as asset:
                 if not asset.read(1):
                     raise ValueError(f"Empty browser asset: {path}")

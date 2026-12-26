@@ -7,10 +7,9 @@ desktop reads a project once and then acts as a host. This division lets
 an architect inspect an exchange without a model service and lets each
 host decide which records it can reveal.
 
-These views describe the implementation at `5fd3dfe` (library 1.3.0).
-They follow *The Unified Software Development Process*, chapter 9,
-particularly §§9.3 and 9.5. The [review](#implementation-review) separates
-observed behavior from recommended changes.
+These views follow *The Unified Software Development Process*, chapter 9,
+particularly §§9.3 and 9.5. The [review](#implementation-review) connects
+the original findings at `5fd3dfe` to the changes since `5e0d90a`.
 
 ## Subsystems and interfaces
 
@@ -45,12 +44,14 @@ objects and functions, including private state held in closures.
   "type": "design-class",
   "title": "One handle owns the model and drawing",
   "classes": [
-    {"id": "handle", "modelId": "design/handle", "name": "Diagram handle", "attributes": [{"id": "selected", "label": "selected: local ID or null"},{"id": "cursor", "label": "cursor: option index"}], "operations": [{"id": "select", "label": "select(id)"},{"id": "update", "label": "update(view)"},{"id": "destroy", "label": "destroy()"}]},
+    {"id": "handle", "modelId": "design/handle", "name": "Diagram handle", "attributes": [{"id": "selected", "label": "selected: local ID or null"},{"id": "keys", "label": "keys: Navigation"}], "operations": [{"id": "select", "label": "select(id)"},{"id": "update", "label": "update(view)"},{"id": "destroy", "label": "destroy()"}]},
+    {"id": "navigation", "modelId": "design/navigation", "name": "Navigation", "attributes": [{"id": "cursor", "label": "cursor: option index"}], "operations": [{"id": "move", "label": "move(delta)"},{"id": "focus", "label": "focus(id)"}]},
     {"id": "model", "modelId": "design/model", "name": "Validated model", "attributes": [{"id": "items", "label": "items: ID to occurrence"}]},
     {"id": "scene", "modelId": "design/scene", "name": "Layout scene", "attributes": [{"id": "bounds", "label": "extent: bounds"}]},
     {"id": "graph", "modelId": "design/graph", "name": "Cytoscape instance", "operations": [{"id": "viewport", "label": "viewport(options)"}]}
   ],
   "relationships": [
+    {"id": "ownskeys", "type": "composition", "source": "handle", "target": "navigation", "targetMultiplicity": "1"},
     {"id": "ownsmodel", "type": "composition", "source": "handle", "target": "model", "targetMultiplicity": "1"},
     {"id": "ownsscene", "type": "composition", "source": "handle", "target": "scene", "targetMultiplicity": "1"},
     {"id": "ownsgraph", "type": "composition", "source": "handle", "target": "graph", "targetMultiplicity": "1"}
@@ -75,8 +76,9 @@ detaches its listeners and removes its graph and root. A second
 ### Keyboard focus on resize
 
 Selection and keyboard focus can point to different items. The sequence
-shows a redraw with M2 selected and M3 focused. The focus change back to
-M2 is the current behavior under review.
+shows a redraw with M2 selected and M3 focused. The handle keeps its
+`navigation` object until the model changes. A successful replacement
+restarts navigation at the retained selection or the first option.
 
 <details>
 <summary>Sequence · Redrawing while the next message has focus</summary>
@@ -95,9 +97,9 @@ M2 is the current behavior under review.
     {"id": "move", "from": "keyboard", "to": "handle", "label": "Arrow Down from M2"},
     {"id": "focus", "from": "handle", "to": "options", "label": "Focus M3 without selecting it"},
     {"id": "resize", "from": "observer", "to": "handle", "label": "Recompute layout at new width", "kind": "signal"},
-    {"id": "redraw", "from": "handle", "to": "options", "label": "Rebuild options and focus selected M2"},
+    {"id": "redraw", "from": "handle", "to": "options", "label": "Rebuild options and reveal M3"},
     {"id": "activate", "from": "keyboard", "to": "handle", "label": "Enter"},
-    {"id": "repeat", "from": "handle", "to": "handle", "label": "Select M2 again without notification"}
+    {"id": "notify", "from": "handle", "to": "handle", "label": "Select M3 and notify once"}
   ]
 }
 ```
@@ -106,7 +108,7 @@ M2 is the current behavior under review.
 
 The resize observer ignores zero dimensions. It retries layout for a
 changed positive size and reuses the previous scene on a routing conflict.
-The [focus finding](#focus-after-resize) concerns a successful layout.
+In either case [keyboard focus](#focus-after-resize) survives the redraw.
 
 ## Record navigation
 
@@ -124,10 +126,10 @@ With no record match the diagram stays usable. With no occurrence the
 demo can show details alone.
 
 **Change views.** The demo calls `update` before assigning `current`.
-The gallery rearranges the variant controls and remounts the canvas at
-its final position for correct pointer coordinates. The sequence below
-shows the gallery's current order for a different entry. It explains
-why accepting a reference list cannot guarantee a successful switch.
+The gallery prepares a hidden canvas at the destination's width and
+position, including a new row of variant buttons when needed. This
+keeps pointer coordinates aligned. A valid reference list alone cannot
+guarantee that the destination will fit.
 
 <details>
 <summary>Sequence · Changing to a different gallery entry</summary>
@@ -138,23 +140,24 @@ why accepting a reference list cannot guarantee a successful switch.
   "title": "Changing to a different gallery entry",
   "lifelines": [
     {"id": "gallery", "modelId": "design/gallery", "name": "Gallery"},
-    {"id": "handle", "modelId": "design/handle", "name": "Diagram handle"},
+    {"id": "handle", "modelId": "design/handle", "name": "Previous handle"},
+    {"id": "next", "modelId": "design/handle", "name": "New handle"},
     {"id": "library", "modelId": "design/library", "name": "BMUml API"}
   ],
   "messages": [
     {"id": "index", "from": "gallery", "to": "library", "label": "references(candidate) during indexing"},
     {"id": "refs", "from": "library", "to": "gallery", "label": "Return mapped occurrences", "kind": "reply"},
-    {"id": "controls", "from": "gallery", "to": "gallery", "label": "Set controls and example data"},
-    {"id": "remove", "from": "gallery", "to": "handle", "label": "Destroy previous diagram"},
-    {"id": "current", "from": "gallery", "to": "gallery", "label": "Assign current entry"},
-    {"id": "mount", "from": "gallery", "to": "library", "label": "render(host, candidate)"},
+    {"id": "stage", "from": "gallery", "to": "gallery", "label": "Stage controls and canvas"},
+    {"id": "mount", "from": "gallery", "to": "library", "label": "render(canvas, candidate)"},
     {"id": "created", "from": "library", "to": "gallery", "label": "Return new handle", "kind": "reply"},
-    {"id": "listen", "from": "gallery", "to": "gallery", "label": "Subscribe and select destination"},
-    {"id": "reject", "from": "library", "to": "gallery", "label": "Throw layout diagnostic", "kind": "reply"},
-    {"id": "lost", "from": "gallery", "to": "gallery", "label": "Current entry points to failed view"}
+    {"id": "switch", "from": "gallery", "to": "gallery", "label": "Activate controls and view"},
+    {"id": "remove", "from": "gallery", "to": "handle", "label": "Destroy previous diagram"},
+    {"id": "select", "from": "gallery", "to": "next", "label": "Select destination in new view"},
+    {"id": "reject", "from": "library", "to": "gallery", "label": "Return layout diagnostic", "kind": "reply"},
+    {"id": "keep", "from": "gallery", "to": "gallery", "label": "Discard candidate and report error"}
   ],
   "fragments": [
-    {"operator": "alt", "operands": [{"guard": "Layout succeeds", "messageIds": ["created", "listen"]},{"guard": "Layout fails", "messageIds": ["reject", "lost"]}]}
+    {"operator": "alt", "operands": [{"guard": "Layout succeeds", "messageIds": ["created", "switch", "remove", "select"]},{"guard": "Layout fails", "messageIds": ["reject", "keep"]}]}
   ]
 }
 ```
@@ -163,7 +166,7 @@ why accepting a reference list cannot guarantee a successful switch.
 
 The [UC-002 interaction](UC-002.md#design) states the expected outcome
 for a refused replacement. The [gallery finding](#gallery-replacement)
-identifies where the host departs from it.
+explains how the host preserves it.
 
 ## Project opening
 
@@ -222,18 +225,18 @@ the snapshot. No click opens another connection.
 
 ### Desktop delivery
 
-The [desktop installer](../../scripts/desktop.py) uses the installed
-launcher's `--check` result before recording a successful version. Its
-own `--check` option only previews the installation. The following
-sequence shows an actual upgrade that omits a previously owned script.
+The [desktop installer](../../scripts/desktop.py) checks the source
+inventory during both preview and installation. The preview ends there
+after the remaining preflight checks. A real upgrade also runs the
+installed launcher's `--check` on the final files.
 
 <details>
-<summary>Sequence · An incomplete desktop upgrade can pass its check</summary>
+<summary>Sequence · Checking a desktop upgrade</summary>
 
 ```json bmuml
 {
   "type": "sequence",
-  "title": "An incomplete desktop upgrade can pass its check",
+  "title": "Checking a desktop upgrade",
   "lifelines": [
     {"id": "installer", "modelId": "design/installer", "name": "Desktop installer"},
     {"id": "files", "modelId": "design/files", "name": "Installed files"},
@@ -241,77 +244,57 @@ sequence shows an actual upgrade that omits a previously owned script.
     {"id": "page", "modelId": "design/page", "name": "UseCasePage"}
   ],
   "messages": [
-    {"id": "copy", "from": "installer", "to": "files", "label": "Copy files present in the new payload"},
+    {"id": "plan", "from": "installer", "to": "installer", "label": "Check incoming browser assets"},
+    {"id": "stop", "from": "installer", "to": "installer", "label": "Refuse before changing files"},
+    {"id": "copy", "from": "installer", "to": "files", "label": "Copy payload and prepare runtime"},
+    {"id": "clean", "from": "installer", "to": "files", "label": "Remove obsolete files"},
     {"id": "run", "from": "installer", "to": "main", "label": "Run installed launcher with --check"},
-    {"id": "present", "from": "main", "to": "page", "label": "Build page from snapshot"},
-    {"id": "paths", "from": "page", "to": "main", "label": "Return HTML with script URLs", "kind": "reply"},
-    {"id": "ok", "from": "main", "to": "installer", "label": "Exit successfully", "kind": "reply"},
-    {"id": "clean", "from": "installer", "to": "files", "label": "Remove obsolete files including bmuml.js"},
-    {"id": "mark", "from": "installer", "to": "files", "label": "Write successful version marker"}
+    {"id": "present", "from": "main", "to": "page", "label": "Read assets and build page"},
+    {"id": "ok", "from": "main", "to": "installer", "label": "Report successful check", "kind": "reply"},
+    {"id": "mark", "from": "installer", "to": "files", "label": "Record successful version"}
+  ],
+  "fragments": [
+    {"operator": "alt", "operands": [{"guard": "Missing or empty asset", "messageIds": ["stop"]},{"guard": "Valid payload and successful launch check", "messageIds": ["copy", "clean", "run", "present", "ok", "mark"]}]}
   ]
 }
 ```
 
 </details>
 
-The marker records installation success. A working model read alone
-cannot establish that the [browser assets](../../bmuml/__init__.py) in
-the final payload exist. See the [desktop finding](#desktop-assets).
+If the installed check fails, the previous version marker remains.
+The installer records ownership for retry or removal. Files already
+copied or removed are not automatically restored.
 
 ## Implementation review
 
-The current subsystem split serves the three use cases. Keep the
-library independent of record storage, the index in each host and the
-single startup read in the desktop. The two hosts have different
-presentation needs. A common controller or a class for each analysis
-role would add coordination without resolving the failures below.
-These are recommendations for the architect. The checks and their
-limits are recorded in the [test model](components/testing.md#design-model).
+The [original observations](components/testing.md#implementation-review-at-5fd3dfe)
+led to three changes. The library remains independent of record storage,
+each host keeps its own index and the desktop still reads one snapshot.
+See the [regression checks](components/testing.md#refactor-verification).
 
 ### Desktop assets
 
-**First priority · UC-003.** In [Installation.source_files and apply](../../scripts/desktop.py)
-the source tree defines the delivered file list. A missing script can
-drop out of the list. `install_command` runs before obsolete files
-are removed. In [UseCasePage.render](../../bmuml_desktop/interface/UseCasePage.py)
-the desktop HTML, CSS and script are opened, but the library stylesheet
-and ordered scripts are only converted to URLs. A stale file can therefore
-survive until after the check. Even a later check can report success.
-
-Require each packaged browser asset in the incoming inventory and
-reject absent or empty inputs before modifying the destination. Use
-the [package asset list](../../bmuml/__init__.py) to check the installed
-paths as well. Verify the final file set before writing the marker.
-Moving the launcher check alone would still miss unreadable resources.
-Keep the read-only desktop fallback for a valid installation whose
-particular model fails to draw.
+**UC-003.** A missing script could drop out of the directory listing.
+[Installation.source_files](../../scripts/desktop.py) now requires the
+desktop and library browser files and vendor license before copying.
+[UseCasePage.render](../../bmuml_desktop/interface/UseCasePage.py) opens
+the [packaged stylesheet and scripts](../../bmuml/__init__.py) as well
+as the desktop page files. The launcher checks these after obsolete
+files are removed. A model that fails to draw can still use the sidebar.
 
 ### Gallery replacement
 
-**Second priority · UC-002.** [Gallery.show](../../pages/gallery.js)
-destroys the previous diagram and changes the displayed entry before the
-new layout succeeds. This loses the last good selection on refusal.
-The current static examples passed the normal path. The defect required
-a deliberately conflicting example in the review.
-
-Prepare the candidate in a separate, measurable container at the intended
-width. Keep the original diagram and controls available until the
-candidate is ready. On refusal discard only the candidate and report
-the diagnostic. On success switch the controls and canvas together,
-then retire the old handle. Retest pointer coordinates when the variant
-controls move. Simply replacing the remount with `update` would need
-the same [pointer regression check](components/testing.md#github-pages).
+**UC-002.** [Gallery.replace](../../pages/gallery.js) stages the candidate
+before retiring the old handle. A layout refusal discards the temporary
+elements and reports a diagnostic. The old selection, controls and record
+links remain usable. A later successful switch clears the diagnostic.
+The [pointer check](components/testing.md#github-pages) covers the change
+in canvas position when variant controls disappear.
 
 ### Focus after resize
 
-**Usability decision · UC-001.** [draw in the renderer](../../bmuml/bmuml.js)
-derives the cursor from the selection on every redraw, including resize.
-The architect can lose a pending keyboard choice without moving the
-selection. Preserving that pending choice across resize is an inferred
-usability improvement. The existing contract specifies how to move and
-activate focus, but does not explicitly settle this case.
-
-Preserve the active option on a resize of the same model and reveal it
-when the diagram has focus. Keep the separate selection rules for a
-replacement. This change can stay inside the handle without a new public
-operation.
+**UC-001.** [The renderer](../../bmuml/bmuml.js) keeps the selected ID
+on the handle and the pending keyboard choice in its navigation object.
+Redrawing reads both values and reveals the active option when the
+diagram has keyboard focus. Only activation changes the selection during
+keyboard traversal. No new public operation is needed.

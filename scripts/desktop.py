@@ -16,6 +16,12 @@ BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
 PROJECT_NAME = "BMUml"
 DEPLOYMENT_READY = True
 COPY_TREES = ("bmuml", "bmuml_desktop")
+# Minimum payload, independent of what directory traversal happens to find.
+BROWSER_ASSETS = (
+    "bmuml/bmuml.css", "bmuml/vendor/cytoscape-3.34.3.min.js", "bmuml/bmuml.js",
+    "bmuml/vendor/cytoscape-LICENSE",
+    "bmuml_desktop/ui/index.html", "bmuml_desktop/ui/style.css", "bmuml_desktop/ui/app.js",
+)
 COPY_FILES = (
     "README.md", "LICENSE", "conf/bmforge.example.json", "scripts/bmuml",
     "scripts/check-cmdb.py", "scripts/desktop.py",
@@ -113,6 +119,12 @@ class Installation:
                     names.add(relative_path(path.relative_to(self.checkout).as_posix()))
         if self.version_file not in names:
             raise ValueError("Deployment must include readable CMDB constants")
+        for name in BROWSER_ASSETS:
+            if name not in names:
+                raise ValueError(f"Missing browser asset: {name}")
+            with (self.checkout / name).open("rb") as asset:
+                if not asset.read(1):
+                    raise ValueError(f"Empty browser asset: {name}")
         for name in names:
             source = self.checkout / name
             reject_symlinks(source)
@@ -345,8 +357,9 @@ class Installation:
             mode = 0o755 if source.stat().st_mode & 0o111 else 0o644
             self.atomic_write(self.destination / name, source.read_bytes(), mode)
         self.prepare_python()
-        self.install_command()
+        # Probe the final payload. Obsolete files must not satisfy the launcher.
         self.remove_files(sorted(set(previous or ()) - set(names)))
+        self.install_command()
         ownership['files'] = names
         self.write_ownership(ownership)
         self.atomic_write(self.destination / VERSION_MARKER, (self.metadata['VERSION'] + '\n').encode())
