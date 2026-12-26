@@ -4,13 +4,15 @@
 
 ### Summary
 
-BMUml maintainers now have BMForge v0.39.3 guidance for all 13 existing skills.
+All 13 pinned skills match BMForge v0.39.4. The DevLog guidance clarifies
+when to start tracking and how concurrent sessions affect time estimates.
 
 ### Changed
 
-- Refreshed the pinned skills, manager and component documentation. Synced
-  the desktop database helper’s version marker with the canonical 0.7.0
-  template. Database behavior is unchanged.
+- Updated the DevLog skill and project notes for BMForge v0.39.4.
+- Refreshed the pinned skills, manager and component documentation for
+  BMForge v0.39.3. Synced the desktop database helper’s version marker
+  with the canonical 0.7.0 template. Database behavior is unchanged.
 
 ## [1.3.0] - 2026-12-23 @ 03:02
 

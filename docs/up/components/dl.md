@@ -16,7 +16,12 @@ Git owns the history and the project owns the release procedure.
 
 ## Design
 
-Start tracking before editing. Check the scope of every changed file.
+Start tracking when the maintainer first raises a project task, including
+discussion and review. Minimize gaps when switching tasks. Let DevLog
+select or resume the task even when concurrent sessions make elapsed
+time less precise.
+
+Check the scope of every changed file.
 Use the [skill](../../../.agents/skills/bmforge-dl/SKILL.md) for the
 approved operation. If recording fails after Git succeeds, preserve the
 commit and identify it by its full ID.
