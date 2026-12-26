@@ -1,6 +1,6 @@
 # UC-UP-DOCS · Trace a message from intent to test
 
-[Project scenarios](../README.md) · [bmforge-up-docs](../../../.agents/skills/bmforge-up-docs/references/specification.md) `0.6.0` · [Pin](../../../.agents/bmforge/lock.json)
+[Project scenarios](../README.md) · [bmforge-up-docs](../../../.agents/skills/bmforge-up-docs/references/specification.md) `0.9.0` · [Pin](../../../.agents/bmforge/lock.json)
 
 Follow [UC-001.B](../UC-001.md#uc-001b--inspect-an-element) from a click
 on M4 through the [renderer](../../../bmuml/bmuml.js) to the

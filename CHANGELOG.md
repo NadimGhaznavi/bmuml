@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Summary
+
+BMUml maintainers now have BMForge v0.39.3 guidance for all 13 existing skills.
+
+### Changed
+
+- Refreshed the pinned skills, manager and component documentation. Synced
+  the desktop database helper’s version marker with the canonical 0.7.0
+  template. Database behavior is unchanged.
+
 ## [1.3.0] - 2026-12-23 @ 03:02
 
 ### Summary

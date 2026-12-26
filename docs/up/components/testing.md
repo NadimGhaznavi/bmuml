@@ -1,6 +1,6 @@
 # UC-TESTING · Evaluate the diagram views
 
-[UC-001](../UC-001.md) · [UC-002](../UC-002.md) · [Testing 0.2.0](../../../.agents/skills/bmforge-testing/references/specification.md) · [Graph contract](visualization.md)
+[UC-001](../UC-001.md) · [UC-002](../UC-002.md) · [Testing 0.3.0](../../../.agents/skills/bmforge-testing/references/specification.md) · [Graph contract](visualization.md)
 
 ## Required observations
 

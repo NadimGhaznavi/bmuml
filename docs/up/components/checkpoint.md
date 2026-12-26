@@ -1,6 +1,6 @@
 # UC-CHECKPOINT · Review BMUml releases
 
-[Scenarios](../README.md) · [Checkpoint 0.1.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
+[Scenarios](../README.md) · [Checkpoint 0.2.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
 ## 1.2.1 Aster
 

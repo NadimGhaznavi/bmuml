@@ -1,6 +1,6 @@
 # UC-DL · Track project work through DevLog
 
-[Project scenarios](../README.md) · [bmforge-dl](../../../.agents/skills/bmforge-dl/references/specification.md) `0.1.0` · [Pin](../../../.agents/bmforge/lock.json)
+[Project scenarios](../README.md) · [bmforge-dl](../../../.agents/skills/bmforge-dl/references/specification.md) `0.4.0` · [Pin](../../../.agents/bmforge/lock.json)
 
 The owner selected DevLog for BMUml during preparation of 1.2.1 Aster.
 
@@ -20,6 +20,10 @@ Start tracking before editing. Check the scope of every changed file.
 Use the [skill](../../../.agents/skills/bmforge-dl/SKILL.md) for the
 approved operation. If recording fails after Git succeeds, preserve the
 commit and identify it by its full ID.
+
+For completed work without a commit or merge, run `dl close "$description"`
+with a short account of the outcome. This preserves the tracked time and
+leaves Git history unchanged.
 
 ## Artifacts
 

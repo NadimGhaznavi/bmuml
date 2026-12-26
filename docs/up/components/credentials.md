@@ -1,6 +1,6 @@
 # UC-CREDENTIALS · Deliver the library without credentials
 
-[Project scenarios](../README.md) · [bmforge-credentials](../../../.agents/skills/bmforge-credentials/references/specification.md) `0.2.0` · [Pin](../../../.agents/bmforge/lock.json)
+[Project scenarios](../README.md) · [bmforge-credentials](../../../.agents/skills/bmforge-credentials/references/specification.md) `0.3.0` · [Pin](../../../.agents/bmforge/lock.json)
 
 The [offline scenario](../UC-001.md) uses no accounts or services.
 The [manifest](../../../credentials.json) declares an empty credential map.
