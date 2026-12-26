@@ -198,7 +198,8 @@ temporary destinations. The desktop and library have independent installers.
 From the repository root run
 `python3 -B -m tests.preview_scenarios > /tmp/bmuml-scenarios.html`
 and open the file in a desktop browser. The [preview](../../../tests/preview_scenarios.py)
-reads the [architecture](../architecture.md) and every `UC-*.md` directly.
+reads the [architecture](../architecture.md), [analysis model](../analysis.md)
+and every `UC-*.md` directly.
 It loads this checkout’s package assets. Choose a title in the index to
 inspect a view. Each heading should report PASS.
 
@@ -221,6 +222,33 @@ inspect a view. Each heading should report PASS.
   needs database access. Follow the startup branches for a failed read,
   empty result, ready diagram and rendering failure. A rendered activity
   diagram establishes the notation. DESK-01–05 exercise the application.
+
+### Analysis model
+
+**UP-05 · Check the collaborations against the classes.** Start from the
+[shared class view](../architecture.md#analysis) and the three
+[package views](../analysis.md#scope-and-packages). For each collaboration,
+match every non-actor participant to its class by `modelId`. Compare the
+class name and stereotype, even when a class occurs in more than one view.
+An actor communicates through a boundary. For each internal link, find
+an association between its classes in either direction. Compare each
+message's sender and receiver with the endpoints of its named link.
+
+Read the paired flows for each use case. A refused replacement leaves M4
+selected. Choosing the prior result distinguishes two occurrences of the
+same record. Opening a project and then changing cases requires one
+snapshot. Compare the alternatives with AC-07, AC-11, AC-16 and DESK-02–04.
+These checks of the model complement the executable acceptance cases.
+
+**Observed on the Linux working tree based on `7528722`.** The four
+analysis class diagrams identified 16 distinct classes. Across six
+collaborations all 22 non-actor participants matched their class, all 16
+internal links matched an association and all 29 messages used the
+endpoints of their links. The actor links all reached boundaries.
+The full preview of 22 diagrams passed rendering and keyboard checks at
+1440 × 960 and 640 × 960 in headless Chrome 159 and offscreen Qt WebEngine
+6.12.0. Qt reported graphics initialization warnings. This review used
+local project data only.
 
 ### Model review on the 1.3.0 codebase
 

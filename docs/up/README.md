@@ -2,11 +2,11 @@
 
 [Library guide](../../pages/guide.md) · [USDP guide](../../.agents/skills/bmforge-up-docs/references/usdp.md)
 
-Start with the [architecture](architecture.md) for the system boundary,
-shared selection rules, implementation dependencies and deployment views.
-Each scenario below explains one collaboration and links it to the
-[test model](components/testing.md). The names of analysis roles describe
-the existing behavior reconstructed from the application.
+Start with the [use-case model](architecture.md#use-cases) to identify the
+architect's goal. The [analysis model](analysis.md) follows each goal through
+the participating classes and their collaborations. Continue to the
+[shared design](architecture.md#design), [implementation and deployment](architecture.md#artifacts)
+and [test model](components/testing.md) to see how to verify the outcome.
 
 ## Application goals
 
@@ -27,7 +27,7 @@ Run the [demo](../../demo/index.html) and [browser checks](../../tests/browser.h
 locally. The example model is illustrative. BMForge owns the actual model.
 
 The [offline scenario preview](components/testing.md#scenario-diagrams)
-renders the architecture and all three scenarios from editable BMUml JSON.
+renders the architecture, analysis model and all three scenarios from editable BMUml JSON.
 It checks keyboard selection across all eight diagram types.
 
 ## Shared capabilities

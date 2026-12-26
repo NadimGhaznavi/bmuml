@@ -4,12 +4,15 @@
 
 ### Summary
 
-Architects can trace all three BMUml use cases through 16 editable diagrams
-to the implementation, deployment and tests. All 13 pinned skills match
-BMForge v0.39.4.
+Architects can follow all three use cases from the analysis model through
+design, deployment and tests. The offline preview includes 22 editable
+diagrams and all 13 pinned skills match BMForge v0.39.4.
 
 ### Added
 
+- Connected 16 analysis classes across six collaborations. The new views
+  explain how the viewer refuses a broken replacement, how an architect
+  selects one of several occurrences and how the browser opens a project.
 - Documented the shared architecture, analysis collaborations, record
   identity, desktop snapshot and delivery paths. Linked the desktop
   acceptance cases to the tests and their local results.

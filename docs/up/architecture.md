@@ -43,6 +43,11 @@ goals in order.
 
 ## Analysis
 
+The [analysis model](analysis.md) groups the responsibilities into diagram
+exploration, record navigation and project browsing. The shared classes
+below explain why all three can reuse selection without giving the viewer
+ownership of the records.
+
 The diagram surface accepts a choice. Selection resolves it within one
 view. An occurrence belongs to that view even if another occurrence has
 the same caption or points to the same record. A host may know more about
@@ -56,10 +61,10 @@ that record, but a missing record cannot erase a valid selection.
   "type": "analysis-class",
   "title": "Selection belongs to a single view",
   "classes": [
-    {"id": "surface", "stereotype": "boundary", "name": "Diagram surface"},
-    {"id": "selection", "stereotype": "control", "name": "Selection"},
-    {"id": "view", "stereotype": "entity", "name": "Active view"},
-    {"id": "item", "stereotype": "entity", "name": "Occurrence"}
+    {"id": "surface", "modelId": "analysis/surface", "stereotype": "boundary", "name": "Diagram surface"},
+    {"id": "selection", "modelId": "analysis/selection", "stereotype": "control", "name": "Selection"},
+    {"id": "view", "modelId": "analysis/view", "stereotype": "entity", "name": "Active view"},
+    {"id": "item", "modelId": "analysis/item", "stereotype": "entity", "name": "Occurrence"}
   ],
   "relationships": [
     {"id": "choose", "type": "association", "source": "surface", "target": "selection", "label": "choice"},
