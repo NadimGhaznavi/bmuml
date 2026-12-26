@@ -4,13 +4,10 @@
 
 ### Summary
 
-Architects can follow all three use cases from the analysis model through
-design, deployment and tests. The offline preview includes 36 editable
-diagrams and all 13 pinned skills match BMForge v0.39.4. Desktop upgrades
-reject incomplete browser assets before changing the installation.
-The gallery retains the current view if a switch fails, and resizing a
-diagram keeps keyboard focus on the pending choice. Architects can
-follow an association class across analysis and design diagrams.
+Architects can follow association classes and their members between
+analysis and design diagrams. Resizing preserves keyboard focus, failed
+gallery changes keep the current view, and desktop upgrades reject
+incomplete browser assets before changing the installation.
 
 ### Fixed
 
@@ -52,6 +49,8 @@ follow an association class across analysis and design diagrams.
 
 ### Changed
 
+- Linked the Elm release checks to all three use cases, the 36 editable
+  diagrams and the separate desktop, native and Python package checks.
 - Updated the DevLog skill and project notes for BMForge v0.39.4 to clarify
   when tracking starts and how concurrent sessions affect time estimates.
 - Refreshed the pinned skills, manager and component documentation for

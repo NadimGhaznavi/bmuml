@@ -2,6 +2,31 @@
 
 [Scenarios](../README.md) · [Checkpoint 0.2.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
+## 1.4.0 Elm
+
+Review the changes since `v1.3.0` on `feat/maint-1.3.1`. The
+[project model](../README.md) now connects all three goals to design,
+deployment inputs and tests. Use Q1 through Q5 below and the
+[test model](testing.md) for the exact clean candidate.
+
+| Outcome | Review and disposition |
+| --- | --- |
+| [Explore a collaboration](../UC-001.md) | The keyboard cursor survives layout changes independently of selection. Keep AC-20 alongside the original interaction and teardown cases. They exercise different points in the diagram lifetime. |
+| [Follow a model record](../UC-002.md) | AC-21 through AC-24 cover [association classes](testing.md#holding-design). Keep the editable JSON for the preview and the equivalent data for the offline demo. Compare the two and follow both the owner and its quantity. A cyclic placement dependency returns `NO_SPACE` and leaves the previous view usable. |
+| [Switch gallery views](github-pages.md) | WEB-01 through WEB-05 check the host controls, asset staging, fallback and recovery after a failed replacement. Library tests alone cannot observe the surrounding controls. |
+| [Browse a snapshot](../UC-003.md) | Keep separate installer and page checks. One protects the destination before copying and the other detects damaged installed files. Exercise the launcher, offline wheels, Qt and a read-only account on a disposable database. SQL behaviour is unchanged. |
+| [Distribute the library](installation.md) | Retain native ownership checks and PKG-01 through PKG-04. The wheel excludes the desktop and its dependencies. Compare the bundled engine and license with the pin. All 13 skills still need their offline references. |
+
+The rehearsal at `990eb4d` rejected invalid and stale records and a
+candidate change during confirmation. A fresh fixture produced matching
+versions, an annotated tag, aligned branches and a clean `feat/maint-1.4.1`.
+The native upgrade and installed wheel checks passed, including rejection
+of an incorrect tag, extra distribution and altered license. No tests or
+fixture dependencies were retired. Record the final candidate ID and
+rerun results in the local release checkpoint. Verify Git refs, DevLog,
+PyPI and Pages separately after publication. Live model adoption and
+installation on production hosts remain separate decisions.
+
 ## 1.3.0 Freesia
 
 The [Freesia review](../review-1.3.0.md) covers the [desktop browser](../UC-003.md),
