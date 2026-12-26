@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26 @ 09:25
+
 ### Summary
 
 Architects can follow association classes and their members between
