@@ -6,7 +6,7 @@
 
   const get = id => document.getElementById(id);
   const kinds = [...get('kinds').children];
-  const examples = get('examples');
+  const diagnostic = get('gallery-diagnostic');
   const inspection = get('inspection');
   const occurrences = get('occurrences');
   const en = {
@@ -32,7 +32,7 @@
     kind: kinds.find(button => button.dataset.kind === view.type)
   }));
 
-  const host = get('diagram');
+  let examples = get('examples'), host = get('diagram');
   let current, diagram;
 
   function button(label, click) {
@@ -68,34 +68,71 @@
         }
         if (!occurrences.childElementCount) occurrences.append(en.follow);
         occurrences.append(button(label, () => {
-          show(entry, ref.id);
-          host.querySelector('[role=listbox]').focus();
+          if (show(entry, ref.id)) host.querySelector('[role=listbox]').focus();
         }));
       }
     }
   }
 
-  function show(entry, id = null) {
-    for (const kind of kinds) kind.setAttribute('aria-pressed', String(kind === entry.kind));
+  // Measure at the final canvas position, including any new variant row.
+  // Inserting before the live elements keeps pointer coordinates valid on promotion.
+  function stage(element, before) {
+    const copy = element.cloneNode(false);
+    copy.removeAttribute('id');
+    copy.style.visibility = 'hidden';
+    before.before(copy);
+    return copy;
+  }
+
+  function activate(candidate, previous) {
+    previous.remove();
+    candidate.id = previous.id;
+    candidate.style.visibility = '';
+    return candidate;
+  }
+
+  function replace(entry) {
     const variants = views.filter(other => other.kind === entry.kind && other.variant);
-    if (examples.dataset.kind !== entry.view.type) {
-      examples.dataset.kind = entry.view.type;
-      examples.replaceChildren(...variants.map(other => button(other.variant, () => show(other))));
+    const changeKind = current?.kind !== entry.kind;
+    const controls = changeKind ? stage(examples, examples) : examples;
+    if (changeKind) {
+      controls.dataset.kind = entry.view.type;
+      controls.replaceChildren(...variants.map(other => button(other.variant, () => show(other))));
     }
+    const canvas = stage(host, changeKind ? examples : host);
+    let candidate;
+    try {
+      candidate = bmuml.render(canvas, entry.view);
+      if (canvas.clientWidth >= 720) candidate.fit();
+    } catch (error) {
+      candidate?.destroy();
+      canvas.remove();
+      if (changeKind) controls.remove();
+      if (!(error instanceof bmuml.BMUmlError)) throw error;
+      diagnostic.textContent = error.code + ' · ' + error.message;
+      return false;
+    }
+
+    const previous = diagram;
+    if (changeKind) examples = activate(controls, examples);
+    host = activate(canvas, host);
+    current = entry;
+    diagram = candidate;
+    diagram.on('select', inspect);
+    for (const kind of kinds) kind.setAttribute('aria-pressed', String(kind === entry.kind));
     variants.forEach((other, i) => examples.children[i].setAttribute('aria-pressed', String(other === entry)));
     get('legend').textContent = entry.legend;
     get('view-data').textContent = JSON.stringify(entry.view, null, 2);
-    if (entry !== current) {
-      // The variant buttons can move the canvas without resizing it. Mount at
-      // its final position so pointer coordinates match the visible labels.
-      diagram?.destroy();
-      current = entry;
-      diagram = bmuml.render(host, entry.view);
-      diagram.on('select', inspect);
-      if (host.clientWidth >= 720) diagram.fit();
-      inspect(null);
-    }
+    inspect(null);
+    previous?.destroy();
+    return true;
+  }
+
+  function show(entry, id = null) {
+    if (entry !== current && !replace(entry)) return false;
+    diagnostic.textContent = '';
     diagram.select(id);
+    return true;
   }
 
   for (const kind of kinds) kind.onclick = () => show(views.find(entry => entry.kind === kind));

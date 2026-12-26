@@ -2,6 +2,63 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26 @ 09:25
+
+### Summary
+
+Architects can follow association classes and their members between
+analysis and design diagrams. Resizing preserves keyboard focus, failed
+gallery changes keep the current view, and desktop upgrades reject
+incomplete browser assets before changing the installation.
+
+### Fixed
+
+- Preserve keyboard focus independently of selection during redraw. Enter
+  selects the focused item even after the diagram changes size.
+- Prepare the next gallery example before retiring the previous diagram.
+  A layout error leaves the selection, navigation and controls available.
+- Check the desktop and library assets before copying files. Run the
+  installed launcher against the final payload before recording success.
+
+### Added
+
+- Added UML association classes to both class views
+  ([#2](https://github.com/NadimGhaznavi/bmuml/issues/2)). The association
+  path and box select one occurrence. Attributes and operations remain
+  individually selectable. The dashed attachment follows the routed path
+  as the diagram changes size. The offline demo lets you follow *Holding*
+  and its quantity between the two inventory views.
+- Traced selection of an association class and its members through the
+  analysis model. Two collaborations show how an architect identifies
+  *Holding* and follows it to a chosen design occurrence.
+- Documented how an architect would follow the *Holding* association
+  class from analysis to design, including unavailable and invalid
+  destinations ([#2](https://github.com/NadimGhaznavi/bmuml/issues/2)).
+  Clarified UML identity and default uniqueness and distinguished them
+  from the agreed keyboard behavior.
+- Mapped the analysis classes to working interfaces and state owners in
+  the design model. Documented how to reproduce incomplete desktop upgrades,
+  failed gallery switches and a change of keyboard focus during resize.
+- Connected 16 analysis classes across six collaborations. The new views
+  explain how the viewer refuses a broken replacement, how an architect
+  selects one of several occurrences and how the browser opens a project.
+- Documented the shared architecture, analysis collaborations, record
+  identity, desktop snapshot and delivery paths. Linked the desktop
+  acceptance cases to the tests and their local results.
+- Extended the offline preview to check keyboard selection across all eight
+  diagram types. Added checks for missing and empty desktop scripts and
+  sidebar navigation when the overview fails.
+
+### Changed
+
+- Linked the Elm release checks to all three use cases, the 36 editable
+  diagrams and the separate desktop, native and Python package checks.
+- Updated the DevLog skill and project notes for BMForge v0.39.4 to clarify
+  when tracking starts and how concurrent sessions affect time estimates.
+- Refreshed the pinned skills, manager and component documentation for
+  BMForge v0.39.3. Synced the desktop database helper’s version marker
+  with the canonical 0.7.0 template. Database behavior is unchanged.
+
 ## [1.3.0] - 2026-12-23 @ 03:02
 
 ### Summary

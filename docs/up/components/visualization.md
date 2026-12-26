@@ -40,6 +40,11 @@ and activity flows have measured symbols with Cytoscape edges and arrowheads.
 The renderer groups related nodes into layers and reserves space for edge
 labels. The system frame encloses use cases and internal relationships.
 Classes have separately selectable attribute and operation rows.
+For an [association class](../design.md#association-classes), the layout
+places the box beside a clear segment of the clipped association path.
+The dashed SVG attachment shares the camera transform with the box and
+path. Hits on all three resolve to one item and highlight the whole symbol.
+
 In a sequence view the engine positions the lifeline heads. SVG draws the
 lifelines and messages in time order, including replies and self-calls.
 Every selectable symbol, connector and annotation has a keyboard option

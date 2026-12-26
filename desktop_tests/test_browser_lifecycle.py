@@ -64,10 +64,33 @@ class BrowserLifecycleTests(unittest.TestCase):
                 constants = checkout / operation.version_file
                 constants.write_text(constants.read_text().replace(
                     f'VERSION: Final[str] = "{original_version.strip()}"', 'VERSION: Final[str] = "9.9.9"'))
+                upgrade = installer.Installation(checkout, destination=destination, command_directory=commands)
+                renderer = Path('bmuml/bmuml.js')
+                source = checkout / renderer
+                original = source.read_bytes()
+                source.unlink()
+                for check in (True, False):
+                    with self.assertRaisesRegex(ValueError, 'bmuml[.]js'):
+                        upgrade.apply('upgrade', check=check)
+                    self.assertEqual(marker.read_text(), original_version)
+                    self.assertEqual((destination / renderer).read_bytes(), original)
+                    self.assertTrue(installed_vendor.is_dir())
+                source.write_bytes(original)
+
+                # Damage after copying must be caught by the installed check.
+                def remove_and_damage(names):
+                    installer.Installation.remove_files(upgrade, names)
+                    (destination / renderer).write_bytes(b'')
+
+                with patch.object(upgrade, 'remove_files', side_effect=remove_and_damage):
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        upgrade.apply('upgrade')
+                self.assertEqual(marker.read_text(), original_version)
+                self.assertFalse(installed_vendor.exists())
+
                 changed = json.loads(original_configuration)
                 changed['database']['database'] = 'bmforge_missing_for_test'
                 live_config.write_text(json.dumps(changed))
-                upgrade = installer.Installation(checkout, destination=destination, command_directory=commands)
                 with self.assertRaises(subprocess.CalledProcessError):
                     upgrade.apply('upgrade')
                 self.assertEqual(marker.read_text(), original_version)

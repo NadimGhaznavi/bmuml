@@ -1,6 +1,6 @@
 # UC-INSTALLATION · Publish, install and retire the BMUml library
 
-[UC-001](../UC-001.md) · [Installation 0.3.0](../../../.agents/skills/bmforge-installation/references/specification.md) · [Credential policy](credentials.md)
+[UC-001](../UC-001.md) · [Installation 0.6.0](../../../.agents/skills/bmforge-installation/references/specification.md) · [Credential policy](credentials.md)
 
 ## Use case
 

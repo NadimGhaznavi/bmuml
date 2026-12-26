@@ -48,6 +48,43 @@ class InstallationTests(unittest.TestCase):
         self.operation().apply('uninstall', check=True)
         self.assertFalse(self.destination.exists())
 
+    def test_incomplete_browser_payload_cannot_displace_installed_files(self):
+        import bmuml
+        from bmuml_desktop.constants.DDesktop import DDesktop
+
+        def snapshot():
+            return {p.relative_to(self.destination): p.read_bytes()
+                    for p in self.destination.rglob('*') if p.is_file()}
+
+        root = bmuml.ASSET_DIR.parent
+        renderer = self.checkout / bmuml.SCRIPTS[-1].relative_to(root)
+        renderer.unlink()
+        for check in (True, False):
+            with self.assertRaisesRegex(ValueError, renderer.name):
+                self.operation().apply('install', check=check)
+            self.assertFalse(self.destination.exists())
+            self.assertFalse((self.root / 'bin').exists())
+        shutil.copy2(bmuml.SCRIPTS[-1], renderer)
+
+        self.operation().apply('install')
+        self.change_version()
+        before = snapshot()
+        assets = [bmuml.STYLESHEET, *bmuml.SCRIPTS,
+                  bmuml.ASSET_DIR / 'vendor/cytoscape-LICENSE',
+                  *(DDesktop.STATIC_DIR / name for name in DDesktop.REQUIRED_ASSETS)]
+        for asset in assets:
+            candidate = self.checkout / asset.relative_to(root)
+            candidate.unlink()
+            for state in ('missing', 'empty'):
+                if state == 'empty':
+                    candidate.touch()
+                for check in (True, False):
+                    with self.subTest(asset=asset.name, state=state, check=check):
+                        with self.assertRaisesRegex(ValueError, asset.name):
+                            self.operation().apply('upgrade', check=check)
+                        self.assertEqual(before, snapshot())
+            shutil.copy2(asset, candidate)
+
     def test_command_is_owned_reused_and_removed_during_lifecycle(self):
         command = self.root / 'bin/bmuml'
         self.operation().apply('install')

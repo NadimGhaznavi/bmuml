@@ -17,3 +17,10 @@ version, [Python package version](../../../pyproject.toml) and
 The [installer](../../../scripts/install.py) rejects disagreement before copying.
 The [distribution check](../../../tests/check_distribution.py) also compares
 the release tag with the installed package.
+
+For [UC-003](../UC-003.md), [DDesktop](../../../bmuml_desktop/constants/DDesktop.py)
+identifies the BMForge project and local page resources. In
+[overviewData](../../../bmuml_desktop/ui/app.js), prefixes distinguish an
+actor, case and association even if their source IDs coincide. Only the
+case carries a record key. [DESK-03](testing.md#desktop-browser) checks
+this with a shared actor and colliding source IDs.
