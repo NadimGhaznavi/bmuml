@@ -17,8 +17,10 @@ The gallery uses the [offline examples](../../../demo/scenarios.js) and
 the [library](../../../bmuml/bmuml.js) from the same revision. As in
 [UC-002](../UC-002.md), the host indexes references and lets readers
 choose an occurrence. The two Test Result instances have distinct links.
-When a new example moves the graph surface, the gallery mounts the diagram
-after arranging the controls so the pointer still hits the visible label.
+The gallery renders each candidate at its intended position with any new
+variant controls in place. A failed layout leaves the active diagram and
+controls usable. A successful switch retires the previous handle and
+keeps pointer targets aligned with their labels.
 
 The [workflow](../../../.github/workflows/jekyll-gh-pages.yml) stages only
 the browser library, stylesheet, Cytoscape.js, both licenses and sample data

@@ -17,7 +17,28 @@
 
   try {
     check(selected()?.includes('Inspect result'), 'initial selection');
+    const original = get('#diagram .bmu-stage');
+    const data = get('#view-data').textContent;
+    const legend = get('#legend').textContent;
+    const first = simple.participants.slice(0, 2);
+    // A valid reference index cannot predict a collision at layout time.
+    first.forEach(p => { p.position = { x: 0, y: 0 }; });
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        kind('collaboration');
+        check(get('#diagram .bmu-stage') === original && selected()?.includes('Inspect result'), 'retained diagram');
+        check(document.querySelectorAll('.gallery-canvas').length === 1 &&
+          document.querySelectorAll('.gallery-examples').length === 1, 'discard failed candidate');
+        check(get('#kinds [aria-pressed=true]').dataset.kind === 'use-case' && !get('#examples').children.length,
+          'retained gallery controls');
+        check(get('#view-data').textContent === data && get('#legend').textContent === legend, 'retained description');
+        check(get('#gallery [role=alert]').textContent.includes('CONFLICT'), 'layout diagnostic');
+      }
+    } finally {
+      first.forEach(p => { delete p.position; });
+    }
     follow('Sequence');
+    check(!original.isConnected && !get('#gallery [role=alert]').textContent, 'recovery after refusal');
     check(selected()?.includes('Inspect result'), 'goal to sequence');
     key('ArrowRight');
     key('Enter');

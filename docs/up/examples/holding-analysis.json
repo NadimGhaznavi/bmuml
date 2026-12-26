@@ -1,0 +1,23 @@
+{
+  "type": "analysis-class",
+  "title": "Inventory analysis · What has a quantity?",
+  "classes": [
+    {"id": "h", "name": "Holder", "stereotype": "entity"},
+    {"id": "t", "name": "BinType", "stereotype": "entity"},
+    {
+      "id": "aHolding",
+      "type": "association-class",
+      "modelId": "inventory/Holding",
+      "name": "Holding",
+      "stereotype": "entity",
+      "source": "h",
+      "target": "t",
+      "sourceMultiplicity": "0..*",
+      "targetMultiplicity": "0..*",
+      "attributes": [
+        {"id": "aQty", "modelId": "inventory/Holding/quantity", "label": "quantity"}
+      ]
+    }
+  ],
+  "relationships": []
+}

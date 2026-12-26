@@ -53,8 +53,9 @@ highlighted goal into the exchange of messages.
       Collaboration
     </button>
   </div>
-  <div id="examples" role="group" aria-label="Example"></div>
-  <div id="diagram"></div>
+  <div id="examples" class="gallery-examples" role="group" aria-label="Example"></div>
+  <div id="diagram" class="gallery-canvas"></div>
+  <div id="gallery-diagnostic" role="alert"></div>
   <div id="legend"></div>
   <div id="inspection" aria-live="polite"></div>
   <div id="occurrences" role="group" aria-label="Follow this record"></div>

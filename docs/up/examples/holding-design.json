@@ -1,0 +1,26 @@
+{
+  "type": "design-class",
+  "title": "Inventory design · Quantity per holder and bin type",
+  "classes": [
+    {
+      "id": "dHolding",
+      "type": "association-class",
+      "modelId": "inventory/Holding",
+      "name": "Holding",
+      "namePlacement": "both",
+      "source": "holder",
+      "target": "binType",
+      "sourceMultiplicity": "0..*",
+      "targetMultiplicity": "0..*",
+      "attributes": [
+        {"id": "dQty", "modelId": "inventory/Holding/quantity", "label": "quantity: Integer"}
+      ],
+      "operations": [
+        {"id": "dAdjust", "label": "adjust(delta: Integer)"}
+      ]
+    },
+    {"id": "holder", "name": "Holder"},
+    {"id": "binType", "name": "BinType"}
+  ],
+  "relationships": []
+}

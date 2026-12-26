@@ -136,11 +136,16 @@ class BrowserGuiTests(unittest.TestCase):
         self.assertFalse(self.evaluate("document.getElementById('empty').hidden"))
         # The renderer rejects an unnamed actor. Preserve the field diagnostic.
         unnamed = replace(view.use_cases[0], actor_name='')
-        html = self.page.render(replace(view, use_cases=(unnamed,)))
+        second = replace(unnamed, id='UC-002', title='Inspect another case', goal='Read its steps')
+        html = self.page.render(replace(view, use_cases=(unnamed, second)))
         with self.assertLogs(level='ERROR') as log:
             self.window.web.setHtml(html, self.window.web.url())
-            self.await_diagram(1, 'error')
+            self.await_diagram(2, 'error')
         self.assertIn('actors[0].name', '\n'.join(log.output))
         self.assertIn('actors[0].name', self.evaluate("document.getElementById('diagram-error').textContent"))
         self.assertFalse(self.evaluate("document.getElementById('diagram-error').hidden"))
         self.assertFalse(self.evaluate("Boolean(document.querySelector('#diagram svg'))"))
+        self.assertEqual(self.evaluate("document.getElementById('case-id').textContent"), unnamed.id)
+        self.evaluate("document.querySelectorAll('.case-button')[1].click()")
+        self.assertEqual(self.evaluate("document.getElementById('case-id').textContent"), second.id)
+        self.assertEqual(self.evaluate("document.getElementById('case-goal').textContent"), second.goal)

@@ -7,9 +7,10 @@ const frame = () => new Promise(resolve => setTimeout(resolve, 60));
 function check(test, description) {
   if (!test) throw new Error(description);
 }
-function rejects(code, action) {
+function rejects(code, action, path) {
   try { action(); } catch (e) {
     check(e instanceof bmuml.BMUmlError && e.code === code && e.path, code + ' got ' + e);
+    if (path) check(e.path === path, code + ' at ' + e.path + ' expected ' + path);
     return;
   }
   throw new Error('Expected ' + code);
@@ -298,6 +299,188 @@ async function fragments(diagram) {
   pass('AC-19 Reject malformed fragments without replacing the selected diagram');
 }
 
+async function resizeDiagram(width, height) {
+  // Observe the drawing itself so a delayed ResizeObserver cannot give a false pass.
+  const layer = get('svg > g');
+  const drawn = new Promise((resolve, reject) => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      clearTimeout(timeout);
+      resolve();
+    });
+    const timeout = setTimeout(() => { observer.disconnect(); reject(new Error('resize did not redraw')); }, 3000);
+    observer.observe(layer, { childList: true });
+  });
+  a.style.width = width + 'px';
+  if (height) a.style.height = height + 'px';
+  await drawn;
+  await new Promise(resolve => requestAnimationFrame(resolve));
+}
+
+async function resizeWithPendingChoice(diagram) {
+  a.style.width = '900px';
+  diagram.update(simple);
+  const stage = get('.bmu-stage');
+  stage.focus();
+  diagram.select('M2');
+  const changes = [];
+  const off = diagram.on('select', item => changes.push(item?.id));
+  const active = () => document.getElementById(stage.getAttribute('aria-activedescendant'));
+  press('ArrowDown');
+  check(active().textContent.includes('Read outcome'), 'pending M3');
+  await resizeDiagram(600);
+  check(active().textContent.includes('Read outcome') && get('[aria-selected=true]').textContent.includes('Find result')
+    && !changes.length, 'resize keeps focus on M3 and selection on M2');
+  const outline = get('.bmu-focus').getBoundingClientRect();
+  const bounds = stage.getBoundingClientRect();
+  check(outline.left >= bounds.left && outline.right <= bounds.right &&
+    outline.top >= bounds.top && outline.bottom <= bounds.bottom, 'pending choice is visible');
+  press('Enter');
+  check(changes.length === 1 && changes[0] === 'M3', 'activate M3 exactly once after resize');
+  press('ArrowDown');
+  diagram.update(simple);
+  check(active() === get('[aria-selected=true]'), 'replacement resets cursor to retained selection');
+  off();
+  pass('AC-20 Pending keyboard choice survives a redraw');
+}
+
+async function associationClasses(diagram) {
+  const changes = [];
+  const off = diagram.on('select', item => changes.push(item));
+  const holding = 'inventory/Holding', quantity = holding + '/quantity';
+  const symbol = '[data-kind=association-class]';
+  const stem = () => get(symbol + ' line');
+  const point = (line, fraction) => {
+    const p = line.getPointAtLength(line.getTotalLength() * fraction).matrixTransform(line.getScreenCTM());
+    return [p.x, p.y];
+  };
+  await resizeDiagram(1280, 720);
+  for (const [view, id, qty, count] of [[holdingAnalysis, 'aHolding', 'aQty', 4], [holdingDesign, 'dHolding', 'dQty', 5]]) {
+    const refs = bmuml.references(freeze(view));
+    check(refs.map(r => r.id).join() === id + ',' + qty && refs[0].type === 'association-class' &&
+      refs[0].modelId === holding && refs[1].modelId === quantity, 'one reference per mapped item');
+    diagram.update(view); diagram.fit(); await frame();
+    const options = all('[role=option]');
+    check(options.length === count && options.filter(o => o.textContent.includes('Holding') &&
+      o.textContent.includes('Holder') && o.textContent.includes('BinType')).length === 1, 'one compound option');
+    check(all(symbol + ' text').filter(t => t.textContent === '0..*').length === 2, 'both multiplicities');
+    check(stem().hasAttribute('stroke-dasharray') && !stem().hasAttribute('marker-end'), 'plain dashed attachment');
+    const before = changes.length;
+    const [x, y] = point(stem(), 0);
+    clickAt([x + 14, y]);
+    check(changes.at(-1)?.id === id && all(symbol + '.bmu-selected').length === 2, 'solid path selects both parts');
+    clickAt(center(all(symbol + ' text').filter(t => t.textContent.includes('Holding')).at(-1)));
+    clickAt(point(stem(), .5));
+    check(changes.length === before + 1, 'one change for path, box and stem');
+    clickAt(center(get('[data-kind=attribute] text')));
+    check(changes.at(-1)?.id === qty && changes.at(-1).owner === id, 'attribute owner');
+    if (view === holdingDesign) {
+      press('ArrowDown'); press('Enter');
+      check(changes.at(-1)?.id === 'dAdjust' && changes.at(-1).owner === id && !changes.at(-1).modelId,
+        'unmapped operation has its own keyboard choice');
+    }
+  }
+  pass('AC-21 Association class identity, keyboard order and member selection');
+
+  for (const placement of ['box', 'path', 'both']) {
+    const v = structuredClone(holdingDesign);
+    v.classes[0].namePlacement = placement;
+    diagram.update(v);
+    const groups = all(symbol);
+    check(groups[0].textContent.includes('Holding') === (placement !== 'box') &&
+      groups[1].textContent.includes('Holding') === (placement !== 'path'), 'name placement ' + placement);
+  }
+  diagram.select('dHolding');
+  press('ArrowDown');
+  const prior = changes.length;
+  for (const width of [360, 1280]) {
+    await resizeDiagram(width, width === 360 ? 640 : 720);
+    diagram.fit(); press('+'); press('ArrowLeft', true);
+    const [x, y] = point(stem(), 0), [u, v] = point(stem(), 1);
+    const [left, right] = all('[data-kind=class] rect').map(el => el.getBoundingClientRect());
+    const owner = get(symbol + ' rect').getBoundingClientRect();
+    const near = (a, b) => Math.abs(a - b) < 1;
+    check(width === 360 ?
+      near(x, left.left + left.width / 2) && y > left.bottom && y < right.top && near(u, u > x ? owner.left : owner.right) && near(y, v) :
+      near(y, left.top + left.height / 2) && x > left.right && x < right.left && near(v, v > y ? owner.top : owner.bottom) && near(x, u),
+      'stem joins clipped path and box at ' + width);
+    check(changes.length === prior && get('[aria-selected=true]').textContent.includes('Holding') &&
+      document.getElementById(get('.bmu-stage').getAttribute('aria-activedescendant')).textContent.includes('quantity'),
+      'pending member and selection after resize');
+  }
+  press('Enter');
+  check(changes.at(-1).id === 'dQty', 'activate pending member');
+  clickAt(point(stem(), .5));
+  check(changes.at(-1).id === 'dHolding', 'stem hit after camera change');
+  const diagonal = structuredClone(holdingDesign);
+  diagonal.classes.push({ id: 'u', name: 'Supplier' });
+  diagram.update(diagonal); diagram.fit(); await frame();
+  const [[ax, ay], , [bx, by]] = all('[data-kind=class] rect').map(center);
+  const [jx, jy] = point(stem(), 0);
+  const slope = (by - ay) / (bx - ax);
+  check(Math.abs(slope) > .01 && Math.abs(jy - ay - (jx - ax) * slope) < 1, 'stem joins diagonal stroke');
+  diagram.select(null);
+  clickAt([jx + 16, jy + 16 * slope]);
+  check(changes.at(-1)?.id === 'dHolding', 'diagonal path selects owner');
+  const parallel = structuredClone(holdingDesign);
+  parallel.relationships.push(
+    { id: 'other', type: 'association', source: 'holder', target: 'binType', label: 'Other' },
+    { id: 'uses', type: 'dependency', source: 'dHolding', target: 'holder' });
+  diagram.update(parallel); diagram.fit(); await frame();
+  check(changes.at(-1).id === 'dHolding' && stem(), 'box can participate in other relationships');
+  clickAt(center(get('[data-kind=association] text')));
+  check(changes.at(-1).id === 'other', 'parallel path has independent identity');
+  pass('AC-22 Association geometry, placement, parallel relationships and resize');
+
+  for (const [view, id, qty] of [[holdingAnalysis, 'aHolding', 'aQty'], [holdingDesign, 'dHolding', 'dQty']]) {
+    diagram.update(view);
+    check(diagram.selectModel(holding) && changes.at(-1).id === id, 'follow Holding');
+    check(diagram.selectModel(quantity) && changes.at(-1).id === qty, 'follow quantity');
+  }
+  const repeated = structuredClone(holdingDesign);
+  repeated.classes.push({ ...repeated.classes[0], id: 'second', attributes: [], operations: [] });
+  diagram.update(repeated);
+  check(diagram.findModel(holding).join() === 'dHolding,second' && !diagram.selectModel(holding) &&
+    changes.at(-1).id === 'dQty', 'repeated occurrence requires explicit choice');
+  diagram.select('dHolding');
+  const renamed = structuredClone(holdingDesign);
+  renamed.classes[0].namePlacement = 'box';
+  const before = changes.length;
+  diagram.update(renamed);
+  check(changes.length === before, 'placement keeps identity');
+  renamed.classes[0] = { id: 'dHolding', name: 'Holding', modelId: holding };
+  diagram.update(renamed);
+  check(changes.length === before + 1 && changes.at(-1) === null, 'type change clears once');
+  pass('AC-23 Follow association classes and members, distinguish repeated depictions');
+
+  diagram.update(holdingAnalysis); diagram.select('aHolding');
+  const original = a.innerHTML, count = changes.length;
+  for (const [code, field, change] of [
+    ['MISSING_ENDPOINT', '.target', c => c.target = 'missing'],
+    ['MISSING_ENDPOINT', '.source', c => c.source = 'dQty'],
+    ['INVALID_RELATION', '.source', c => c.source = c.id],
+    ['SELF_LINK', '', c => c.source = c.target],
+    ['DUPLICATE_ID', '.attributes[0].id', c => c.attributes[0].id = c.id],
+    ['INVALID_DATA', '.label', c => c.label = 'Two names'],
+    ['INVALID_DATA', '.namePlacement', c => c.namePlacement = 'edge'],
+    ['INVALID_TEXT', '.sourceMultiplicity', c => c.sourceMultiplicity = '']
+  ]) {
+    const bad = structuredClone(holdingDesign);
+    change(bad.classes[0]);
+    for (const action of [() => bmuml.references(bad), () => bmuml.render(b, bad), () => diagram.update(bad)])
+      rejects(code, action, 'classes[0]' + field);
+  }
+  const cycle = structuredClone(repeated);
+  cycle.classes[0].source = 'second';
+  cycle.classes.at(-1).source = 'dHolding';
+  check(bmuml.references(cycle).length === 3, 'indexing does not require layout');
+  rejects('NO_SPACE', () => diagram.update(cycle), 'classes[0]');
+  check(!b.children.length && a.innerHTML === original && changes.length === count &&
+    diagram.findModel(holding).join() === 'aHolding', 'refusal preserves active diagram, focus, camera and lookup');
+  off();
+  pass('AC-24 Association class diagnostics and preservation');
+}
+
 async function run() {
   const original = JSON.stringify(simple);
   const diagram = bmuml.render('#a', freeze(simple));
@@ -420,6 +603,8 @@ async function run() {
   pass('AC-08 Inert text and frozen input');
   await projections(diagram);
   await fragments(diagram);
+  await resizeWithPendingChoice(diagram);
+  await associationClasses(diagram);
   const other = bmuml.render(b, simple);
   let otherEvents = 0;
   other.on('select', () => otherEvents++); other.select('a');
