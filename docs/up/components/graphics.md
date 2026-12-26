@@ -2,9 +2,11 @@
 
 [Project scenarios](../README.md) · [bmforge-graphics](../../../.agents/skills/bmforge-graphics/references/specification.md) `0.1.0` · [Pin](../../../.agents/bmforge/lock.json)
 
-BMUml includes the graphics skill for offline documentation work. The
-diagram review below applies to future static illustrations. [Visualization](visualization.md)
-covers the interactive diagrams in the browser.
+The diagram review below covers static illustrations. At the owner's
+request the [interactive renderer](visualization.md#interactive-presentation)
+also uses the Bear & Moose [palette and typeface](../../../.agents/skills/bmforge-graphics/references/visual-identity.md#palette-and-type).
+The fixed landscape and logo frame belong to static artwork. Interactive
+diagrams keep the full viewport available for pan, zoom and selection.
 
 ## BMUml logo
 

@@ -126,6 +126,24 @@ These observations cover the example model and local browser runtimes.
 Live BMForge record resolution and screen reader speech remain unverified.
 No release review or production deployment was performed.
 
+## Interactive presentation
+
+**AC-25 · Distinguish selection from focus.** In the [browser checks](../../../tests/browser.js),
+select *Inspect result* and advance focus without activating the next
+goal. Expect a heavier amber outline on the selection and a separate
+dashed cursor. Select *Show outcome* in the analysis class, then inspect
+the sequence and collaboration arrows. Verify dark text on the selected
+row, a silver fragment frame, and white arrows after clearing the reply.
+Inspect the Cytoscape icons and arrowheads alongside the SVG labels in
+the [demo](../../../demo/index.html). Use AC-03 and AC-12 to catch changes
+in text measurement and AC-20 to check the cursor on resize.
+
+On the working tree based on `62c8f0f`, Chrome 159 at 1× and 2× and
+offscreen Qt WebEngine 6.12.0 passed AC-01 through AC-25. Both engines
+also passed the 11 gallery examples and 36 project views. An earlier
+bold instance caption prevented routing L4 in *Compare two test runs*.
+Keeping instance captions at regular weight restored the link.
+
 ## Python distribution
 
 The [installation scenario](installation.md#release-publication) requires

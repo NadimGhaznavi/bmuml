@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-26 @ 18:13
+
+### Summary
+
+All eight interactive UML views now use Bear & Moose colours and typography.
+Amber highlights mark the selection while a dashed outline tracks keyboard focus.
+
+### Changed
+
+- Applied the shared palette to diagram controls, symbols, labels, connections
+  and arrowheads. Class members use a solid highlight when selected.
+  The gallery leaves the renderer's toolbar hover and focus styles intact.
+- Added browser checks for diagram colours, caption weight and the
+  distinction between keyboard focus, selected items and related elements.
+
 ## [1.4.0] - 2026-12-26 @ 09:25
 
 ### Summary
