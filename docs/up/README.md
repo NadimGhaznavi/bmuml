@@ -23,8 +23,9 @@ deployment. Every view shares the same [model navigation contract](../../pages/g
 traces *Holding* from analysis to design for [issue #2](https://github.com/NadimGhaznavi/bmuml/issues/2).
 Its [analysis realization](analysis.md#association-class-identity)
 explains why the path and box make one choice and its members have their own.
-The [proposed design](design.md#association-classes) traces that choice
-through validation, layout and navigation. The new notation awaits implementation.
+The [design](design.md#association-classes) traces that choice through
+validation, layout and navigation. Try **Inventory · Analysis** and
+**Inventory · Design** in the [offline demo](../../demo/index.html).
 
 [UC-001 · Explore a use-case realization](UC-001.md) follows an architect
 from selecting a scenario through identifying the exact message behind an

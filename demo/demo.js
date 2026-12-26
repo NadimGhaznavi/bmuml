@@ -11,6 +11,8 @@ const views = [
   ['alternatives', 'Sequence · alt', alternatives, 'Only one branch runs. The dashed divider separates the two outcomes.'],
   ['repetition', 'Sequence · loop', repetition, 'Only the messages inside the frame repeat for each observation.'],
   ['design', 'Design classes', design, 'Class name, attributes and operations appear in separate compartments.'],
+  ['holding-analysis', 'Inventory · Analysis', holdingAnalysis, 'Select the association or the Holding box to follow it into design.'],
+  ['holding-design', 'Inventory · Design', holdingDesign, 'The path and box represent one Holding. Select a row to inspect a member.'],
   ['activity', 'Activity', activity, 'Follow the guard in brackets at each decision.'],
   ['component', 'Components', component, 'A hollow triangle points to the interface a component provides.'],
   ['deployment', 'Deployment', deployment, 'The solid line connects hosts. Dashed arrows identify deployed artifacts.'],

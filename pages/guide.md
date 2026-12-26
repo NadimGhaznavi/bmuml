@@ -135,6 +135,44 @@ includes its class ID in `owner`. Class `relationships` support `association`,
 The first three accept string `sourceMultiplicity` and `targetMultiplicity`.
 Diamonds mark the whole at the source end.
 
+### Association classes
+
+In the offline demo, open **Inventory · Analysis** and select the line
+between *Holder* and *BinType*. Follow *Holding* to **Inventory · Design**.
+The quantity belongs to that pairing. Select the quantity row to follow
+the attribute independently.
+
+In either class view, declare the association class once in `classes`.
+Its solid path, dashed attachment and box share one ID and one keyboard
+choice. Reserve `relationships` for other connections.
+
+```json
+{
+  "type": "design-class",
+  "classes": [
+    {"id": "holder", "name": "Holder"},
+    {"id": "binType", "name": "BinType"},
+    {
+      "id": "holding", "type": "association-class", "name": "Holding",
+      "modelId": "inventory/Holding", "namePlacement": "both",
+      "source": "holder", "target": "binType",
+      "sourceMultiplicity": "0..*", "targetMultiplicity": "0..*",
+      "attributes": [{"id": "qty", "label": "quantity: Integer"}],
+      "operations": [{"id": "adjust", "label": "adjust(delta: Integer)"}]
+    }
+  ],
+  "relationships": []
+}
+```
+
+Use two distinct class IDs for the ends. Either class can appear later
+in the array. The association class cannot be its own end. In an
+`analysis-class` view, give every class its required `stereotype`.
+Both multiplicities are optional. Put the single `name` in the `box`
+(default), on the `path`, or in `both` places using `namePlacement`.
+A separate `label` is invalid. Other relationships can reference the
+box by its class ID.
+
 ### Sequence fragments
 
 Open the offline demo and choose **Sequence · alt**
@@ -227,7 +265,7 @@ see the whole diagram or select a step to bring it into view.
 ## Verification and installation
 
 Open `tests/browser.html` from your checkout to run AC-01 through
-AC-19. Run `python3 -B -m unittest discover -s tests -v` from the checkout
+AC-24. Run `python3 -B -m unittest discover -s tests -v` from the checkout
 for the disposable [installation tests](https://github.com/NadimGhaznavi/bmuml/blob/main/tests/test_installation.py).
 The optional native [installation procedure](https://github.com/NadimGhaznavi/bmuml/blob/main/docs/up/components/installation.md)
 copies the library and license files with version and ownership records.

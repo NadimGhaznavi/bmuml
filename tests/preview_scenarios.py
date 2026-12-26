@@ -19,6 +19,8 @@ def views():
             if not view['title'].strip():
                 raise ValueError(f'Missing view title in {path}')
             yield view
+    for name in ('holding-analysis.json', 'holding-design.json'):
+        yield json.loads((model / 'examples' / name).read_text())
 
 
 if __name__ == '__main__':

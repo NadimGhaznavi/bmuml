@@ -42,6 +42,8 @@ const complex = {
 
 // Example host data. The model and the choice of projections belong to BMForge.
 const records = new Map([
+  ['inventory/Holding', ['Holding', 'A holder and bin type identify a holding. Select its quantity to follow that attribute across both views.']],
+  ['inventory/Holding/quantity', ['Quantity', 'The yard has three roll-offs and the driver has one of the same type. Each holding has its own count.']],
   ['SYS', ['Test evidence', 'Reviewers use this system to inspect outcomes and compare test runs.']],
   ['ACT-1', ['Architect', 'Checks whether the latest test result supports a design decision.']],
   ['ACT-2', ['Reviewer', 'Compares a candidate run against an earlier baseline.']],
@@ -173,6 +175,30 @@ const design = {
     { id: 'calls', type: 'dependency', source: 'service', target: 'reader', label: 'uses' },
     { id: 'loads', type: 'association', source: 'reader', target: 'record', label: 'returns', targetMultiplicity: '0..1' }
   ]
+};
+// Offline equivalents of docs/up/examples/holding-{analysis,design}.json.
+const holdingAnalysis = {
+  type: 'analysis-class', title: 'Inventory analysis · What has a quantity?',
+  classes: [
+    { id: 'h', name: 'Holder', stereotype: 'entity' },
+    { id: 't', name: 'BinType', stereotype: 'entity' },
+    { id: 'aHolding', type: 'association-class', modelId: 'inventory/Holding', name: 'Holding',
+      stereotype: 'entity', source: 'h', target: 't', sourceMultiplicity: '0..*', targetMultiplicity: '0..*',
+      attributes: [{ id: 'aQty', modelId: 'inventory/Holding/quantity', label: 'quantity' }] }
+  ],
+  relationships: []
+};
+const holdingDesign = {
+  type: 'design-class', title: 'Inventory design · Quantity per holder and bin type',
+  classes: [
+    { id: 'dHolding', type: 'association-class', modelId: 'inventory/Holding', name: 'Holding',
+      namePlacement: 'both', source: 'holder', target: 'binType', sourceMultiplicity: '0..*', targetMultiplicity: '0..*',
+      attributes: [{ id: 'dQty', modelId: 'inventory/Holding/quantity', label: 'quantity: Integer' }],
+      operations: [{ id: 'dAdjust', label: 'adjust(delta: Integer)' }] },
+    { id: 'holder', name: 'Holder' },
+    { id: 'binType', name: 'BinType' }
+  ],
+  relationships: []
 };
 const activity = {
   type: 'activity', title: 'Inspect result · Outcomes',

@@ -9,6 +9,7 @@
     sequence: 'sequence', design: 'design-class', activity: 'activity',
     component: 'component', deployment: 'deployment'
   };
+  const associationClass = 'association-class';
   const classRelations = ['association', 'generalization', 'dependency', 'aggregation', 'composition', 'realization'];
   const activityKinds = ['initial', 'action', 'decision', 'merge', 'fork', 'join', 'final'];
   const messageKinds = ['call', 'signal', 'reply'];
@@ -133,6 +134,7 @@
 
   function readProjection(input, model, collect, add) {
     const { type, participants, links, messages } = model;
+    const classView = type === diagramTypes.analysis || type === diagramTypes.design;
     const named = (v, p) => ({ name: text(v.name, p + '.name') });
     const optional = (v, p, key) => v[key] === undefined ? {} : { [key]: text(v[key], p + '.' + key) };
     const requireNodes = key => {
@@ -149,10 +151,19 @@
         break;
       case diagramTypes.analysis:
       case diagramTypes.design:
-        collect('classes', 'class', participants, (v, p) => {
-          const result = { ...named(v, p), ...optional(v, p, 'stereotype') };
+        collect('classes', null, participants, (v, p) => {
+          const classType = v.type === undefined ? 'class' : v.type;
+          if (classType !== 'class' && classType !== associationClass) fail('UNSUPPORTED_TYPE', p + '.type', v.id);
+          const result = { type: classType, ...named(v, p), ...optional(v, p, 'stereotype') };
           if (type === diagramTypes.analysis && !roles.slice(1).includes(v.stereotype))
             fail('UNSUPPORTED_TYPE', p + '.stereotype', v.id);
+          if (classType === associationClass) {
+            const placement = v.namePlacement === undefined ? 'box' : v.namePlacement;
+            if (!['box', 'path', 'both'].includes(placement)) fail('INVALID_DATA', p + '.namePlacement', v.id);
+            if (v.label !== undefined) fail('INVALID_DATA', p + '.label', v.id);
+            Object.assign(result, { namePlacement: placement, source: v.source, target: v.target },
+              optional(v, p, 'sourceMultiplicity'), optional(v, p, 'targetMultiplicity'));
+          }
           for (const [key, kind] of [['attributes', 'attribute'], ['operations', 'operation']]) {
             result[key] = [];
             collect(key, kind, result[key], (member, path) => ({
@@ -194,6 +205,18 @@
       if (!endpoints.has(v[key])) fail('MISSING_ENDPOINT', p + '.' + key, v.id);
       return endpoints.get(v[key]);
     }
+    // Resolve forward references after all classes, including the boxes of
+    // other association classes, are known. Both aspects share one item.
+    if (classView) participants.forEach((item, i) => {
+      if (item.type !== associationClass) return;
+      const path = 'classes[' + i + ']';
+      for (const key of ['source', 'target']) {
+        endpoint(item, path, key);
+        if (item[key] === item.id) fail('INVALID_RELATION', path + '.' + key, item.id);
+      }
+      if (item.source === item.target) fail('SELF_LINK', path, item.id);
+      links.push(item);
+    });
     if (type === diagramTypes.sequence) {
       collect('messages', 'message', messages, (v, p) => {
         endpoint(v, p, 'from');
@@ -214,7 +237,7 @@
       if (!validRelation(type, kind, a, b))
         fail('INVALID_RELATION', p, v.id, v.source, v.target);
       const edge = { source: v.source, target: v.target, ...optional(v, p, activity ? 'guard' : 'label') };
-      if (a === 'class' && ['association', 'aggregation', 'composition'].includes(kind))
+      if (classView && ['association', 'aggregation', 'composition'].includes(kind))
         Object.assign(edge, optional(v, p, 'sourceMultiplicity'), optional(v, p, 'targetMultiplicity'));
       return edge;
     });
@@ -281,6 +304,12 @@
   const intersects = (a, b, pad = 0) => Math.abs(a.x - b.x) * 2 < a.w + b.w + pad * 2 &&
                                         Math.abs(a.y - b.y) * 2 < a.h + b.h + pad * 2;
   const segment = (a, b) => box((a.x + b.x) / 2, (a.y + b.y) / 2, Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  function hitsSegment(point, a, b, tolerance) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const projection = ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy || 1);
+    const t = Math.max(0, Math.min(1, projection));
+    return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy) <= tolerance;
+  }
   function bounds(boxes) {
     const left = Math.min(...boxes.map(b => b.x - b.w / 2)), right = Math.max(...boxes.map(b => b.x + b.w / 2));
     const top = Math.min(...boxes.map(b => b.y - b.h / 2)), bottom = Math.max(...boxes.map(b => b.y + b.h / 2));
@@ -374,8 +403,9 @@
         w = compact ? Math.max(136, caption.w * 1.25 + 18) : Math.max(170, caption.w * 1.35 + 20);
         h = Math.max(74, caption.h * 1.45 + 26);
         break;
-      case 'class':
-        title = wrap((item.stereotype ? '«' + item.stereotype + '»\n' : '') + item.name, 216);
+      case 'class': case associationClass:
+        title = wrap([item.stereotype && '«' + item.stereotype + '»', item.namePlacement !== 'path' && item.name]
+          .filter(Boolean).join('\n'), 216);
         w = Math.max(172, title.w + 34);
         h = title.h + 24;
         for (const group of [item.attributes, item.operations]) {
@@ -423,7 +453,7 @@
     const caption = { ...title, item, x, y, node };
     if (item.type === 'actor') caption.y += (scene.vertical ? -1 : 1) * (h / 2 + 10 + title.h / 2);
     if (['initial', 'final', 'fork', 'join'].includes(item.type)) caption.x += w / 2 + 10 + title.w / 2;
-    if (item.type === 'class') caption.y = y - h / 2 + rules[0] / 2;
+    if (item.type === 'class' || item.type === associationClass) caption.y = y - h / 2 + rules[0] / 2;
     if (item.type === 'component') caption.x -= 17;
     if (item.type === 'node') { caption.x -= 6; caption.y += 6; }
     node.footprint = item.name ? bounds([node, caption]) : box(x, y, w, h);
@@ -436,6 +466,7 @@
 
   const stereotypes = { include: '«include»', extend: '«extend»', deploy: '«deploy»' };
   function relationText(item) {
+    if (item.type === associationClass) return item.namePlacement === 'box' ? '' : item.name;
     return [stereotypes[item.type], item.guard ? '[' + item.guard + ']' : item.label].filter(Boolean).join('\n');
   }
 
@@ -443,9 +474,18 @@
     const compact = width < 720, goals = model.type === diagramTypes.useCase;
     const vertical = model.type === diagramTypes.activity || compact;
     const scene = { nodes: new Map(), edges: [], labels: new Map(), vertical };
-    const bands = layers(model).map(band => band.map(item => measureNode(item, compact)));
+    // Association class boxes take their position from their own routed
+    // path. Ordinary classes still use the same layered layout.
+    const bands = layers(model).map(band => band.filter(item => item.type !== associationClass)
+      .map(item => measureNode(item, compact))).filter(band => band.length);
     const labels = model.links.map(link => wrap(relationText(link), 132));
-    const gap = vertical ? Math.max(goals ? 110 : 68, ...labels.map(c => c.h + 32)) : Math.max(108, ...labels.map(c => c.w + 64));
+    let gap = vertical ? Math.max(goals ? 110 : 68, ...labels.map(c => c.h + 32)) : Math.max(108, ...labels.map(c => c.w + 64));
+    const pending = model.links.filter(item => item.type === associationClass);
+    for (const item of pending) {
+      const sizes = [item.sourceMultiplicity, relationText(item), item.targetMultiplicity]
+        .map(value => wrap(value || '', 132));
+      gap = Math.max(gap, 108 + sizes.reduce((sum, c) => sum + (vertical ? c.h : c.w), 0));
+    }
     const crossGap = compact ? 24 : vertical ? Math.max(58, ...labels.map(c => c.w + 22)) : 68;
     let start = 0;
     for (const band of bands) {
@@ -465,7 +505,19 @@
       if (n.item.name && (n.footprint.w > n.w || n.footprint.h > n.h))
         occupied.push(scene.labels.get(n.item.id));
     }
-    for (const item of model.links) routeRelation(scene, item, occupied, paths);
+    // A box can itself be an end. Only route it once both ends have
+    // positions. Cyclic placement dependencies have no starting route.
+    while (pending.length) {
+      const i = pending.findIndex(item => scene.nodes.has(item.source) && scene.nodes.has(item.target));
+      const item = pending[i < 0 ? 0 : i];
+      const path = 'classes[' + model.participants.indexOf(item) + ']';
+      if (i < 0) fail('NO_SPACE', path, item.id, item.source, item.target);
+      routeRelation(scene, item, occupied, paths, path);
+      pending.splice(i, 1);
+    }
+    for (const item of model.links) {
+      if (item.type !== associationClass) routeRelation(scene, item, occupied, paths);
+    }
     if (model.subject) {
       // On a narrow host actors approach from above. Leave that side of
       // the frame clear and put the title below all internal relationships.
@@ -493,8 +545,38 @@
     return { x: node.x + dx / scale, y: node.y + dy / scale };
   }
 
-  function routeRelation(scene, item, occupied, paths) {
+  // Join the interior of a clipped segment to the near side of the
+  // compartment box. The label anchor need not be on the stroke.
+  function placeAttachment(measured, visible, sections, obstacles) {
+    const { w, h } = measured;
+    for (const length of [72, 124]) {
+      for (let i = 1; i < visible.length; i++) {
+        const a = visible[i - 1], b = visible[i], dx = b.x - a.x, dy = b.y - a.y;
+        const horizontal = Math.abs(dx) >= Math.abs(dy);
+        for (const f of [.5, .35, .65]) {
+          if (Math.hypot(dx, dy) * Math.min(f, 1 - f) < 24) continue;
+          const join = { x: a.x + dx * f, y: a.y + dy * f };
+          for (const side of [1, -1]) {
+            const x = join.x + (horizontal ? 0 : side * (length + w / 2));
+            const y = join.y + (horizontal ? side * (length + h / 2) : 0);
+            const rect = box(x, y, w, h);
+            const end = port(rect, join), stem = segment(join, end);
+            if (obstacles.some(o => intersects(o, rect, 12) || intersects(o, stem, 6))) continue;
+            // The box must also clear its own path, and the dashed line
+            // must meet just the chosen segment of that path.
+            if (sections.some((s, j) => intersects(s, rect, 8) ||
+              (j !== i - 1 && intersects(s, stem, 4)))) continue;
+            return { x, y, join, end, stem, length };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function routeRelation(scene, item, occupied, paths, inputPath) {
     const a = scene.nodes.get(item.source), b = scene.nodes.get(item.target);
+    const measured = item.type === associationClass && measureNode(item);
     const label = relationText(item), title = label && wrap(label, 132);
     const outer = bounds([...occupied, ...paths]);
     const candidates = [[a, b]];
@@ -544,10 +626,19 @@
       if (item.targetMultiplicity && !place(wrap(item.targetMultiplicity, 70), visible.at(-1), visible.at(-2), true)) continue;
       const longest = sections.map((s, i) => ({ i, size: Math.hypot(s.w, s.h) })).sort((a, b) => b.size - a.size);
       if (title && !longest.some(({ i }) => place(title, visible[i], visible[i + 1], false))) continue;
+      const attachment = measured && placeAttachment(measured, visible, sections, [...occupied, ...cells, ...paths]);
+      if (measured && !attachment) continue;
+      if (attachment) score += attachment.length;
+      if (best && score >= best.score) continue;
       const anchor = cells.at(-1) || sections[longest[0].i];
-      best = { score, points: path, sections, anchor, cells, item, key: 'l' + scene.edges.length };
+      best = { score, points: path, visible, sections, anchor, cells, item, attachment, key: 'l' + scene.edges.length };
     }
-    if (!best) fail('NO_SPACE', item.type === 'flow' ? 'flows' : 'relationships', item.id, a.item.id, b.item.id);
+    if (!best) fail('NO_SPACE', inputPath || (item.type === 'flow' ? 'flows' : 'relationships'), item.id, a.item.id, b.item.id);
+    if (best.attachment) {
+      const { x, y, stem } = best.attachment;
+      placeNode(scene, measured, x, y);
+      occupied.push(scene.nodes.get(item.id).footprint, stem);
+    }
     scene.edges.push(best);
     paths.push(...best.sections);
     occupied.push(...best.cells);
@@ -827,14 +918,20 @@
   }
 
   function annotateProjection(layer, scene) {
-    const marks = new Map();
+    // One occurrence may own several groups with different transforms.
+    const marks = [];
     function group(item, x = 0, y = 0) {
       const g = svg(layer, 'g', { transform: `translate(${x} ${y})`, 'data-kind': item.type });
-      marks.set(item.id, g);
+      marks.push([item.id, g]);
       return g;
     }
     for (const edge of scene.edges) {
       const g = group(edge.item);
+      if (edge.attachment) {
+        const { join, end } = edge.attachment;
+        svg(g, 'line', { x1: join.x, y1: join.y, x2: end.x, y2: end.y,
+          stroke: 'currentColor', 'stroke-dasharray': '6 4', 'stroke-width': 1.7 });
+      }
       for (const cell of edge.cells) drawText(g, cell, cell.x, cell.y);
     }
     for (const cell of scene.labels.values()) {
@@ -842,7 +939,7 @@
       if (node) {
         const g = group(item, node.x, node.y);
         drawSymbol(g, node, scene.bottom);
-        if (item.name) {
+        if (item.name && cell.lines.some(Boolean)) {
           const t = drawText(g, cell, x - node.x, y - node.y);
           if (item.type === 'lifeline') t.setAttribute('text-decoration', 'underline');
         }
@@ -1075,6 +1172,8 @@
         option.id = prefix + i; option.setAttribute('role', 'option');
         const desc = e.type === 'message' ? [e.kind, e.number, e.label].filter(Boolean).join(' ') + `, from ${e.from} to ${e.to}` :
           e.type === 'link' ? e.source + ' ↔ ' + e.target :
+          e.type === associationClass ? [e.stereotype, e.name, model.items.get(e.source).name, e.sourceMultiplicity,
+            '↔', e.targetMultiplicity, model.items.get(e.target).name].filter(Boolean).join(' ') :
           e.source ? [e.source, e.sourceMultiplicity, e.type === 'association' || e.type === 'communication' ? '↔' : '→',
                       e.targetMultiplicity, e.target, relationText(e)].filter(Boolean).join(' ') :
           [e.owner, ...scene.labels.get(e.id).lines].filter(Boolean).join(' ');
@@ -1102,7 +1201,10 @@
       const caption = scene.edges.find(e => e.cells.some(c => intersects(c, hit)));
       const target = [...scene.nodes.values(), ...scene.edges].find(o => o.key === event.target.id?.());
       const tolerance = 5 / cy.zoom();
-      const line = (scene.timeline || scene.edges).find(e => e.sections.some(s => (!s.w || !s.h) && intersects(s, hit, tolerance)));
+      const line = (scene.timeline || scene.edges).find(e =>
+        (e.attachment && hitsSegment(hit, e.attachment.join, e.attachment.end, tolerance)) ||
+        (e.visible ? e.visible.some((p, i) => i && hitsSegment(hit, e.visible[i - 1], p, tolerance)) :
+          e.sections.some(s => (!s.w || !s.h) && intersects(s, hit, tolerance))));
       const frame = scene.boundary;
       const border = frame && intersects(frame, hit, tolerance) && !intersects(frame, hit, -tolerance) ? frame : null;
       stage.focus({ preventScroll: true });

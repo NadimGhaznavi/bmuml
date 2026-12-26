@@ -170,19 +170,18 @@ explains how the host preserves it.
 
 ## Association classes
 
-**Proposed design for [issue #2](https://github.com/NadimGhaznavi/bmuml/issues/2).**
+**Design for [issue #2](https://github.com/NadimGhaznavi/bmuml/issues/2).**
 [UC-002.A](UC-002.md#uc-002a--follow-an-association-class) requires the
 path and box of *Holding* to select one [association class occurrence](analysis.md#association-class-identity).
-Give the occurrence one entry in the validated model. Let the layout
-scene describe all its visible parts. The following changes to
-[bmuml.js](../../bmuml/bmuml.js) await implementation.
+[bmuml.js](../../bmuml/bmuml.js) gives the occurrence one entry in the
+validated model. The layout scene describes all its visible parts.
 
 ### Association class input
 
-The two editable proposals are [inventory analysis](examples/holding-analysis.json)
-and [inventory design](examples/holding-design.json). BMUml 1.3.0 rejects
-both at the new class type. The examples are separate from the preview
-so the design diagrams below remain usable with the current library.
+The [scenario preview](components/testing.md#scenario-diagrams) reads
+[inventory analysis](examples/holding-analysis.json) and
+[inventory design](examples/holding-design.json) directly. The
+[guide](../../pages/guide.md#association-classes) shows how to author a view.
 
 Place one item with `type: "association-class"` in `classes`. The item
 has the same local ID, optional record key and member rules as a class.
@@ -192,7 +191,7 @@ selectable IDs and require rules to reconcile their names and records.
 The explicit type also lets an older reader reject the description
 instead of silently drawing an unrelated class.
 
-| Input | Proposed contract for both class views |
+| Input | Contract for both class views |
 | --- | --- |
 | `id`, `modelId`, `name` | Require a unique local ID and one nonempty name. The optional record key can recur across depictions. |
 | `stereotype`, `attributes`, `operations` | Apply the existing [class rules](../../pages/guide.md#diagram-descriptions), including the required analysis stereotype. Register members under their own IDs with the class ID as `owner`. |
@@ -371,7 +370,7 @@ ordinary relationships' relative order. Keep one entry in `model.items`.
 Run these checks for `references`, `render` and `update`. Indexing
 requires no geometry.
 
-| Change to [the design input](examples/holding-design.json) | Proposed diagnostic and field |
+| Change to [the design input](examples/holding-design.json) | Diagnostic and field |
 | --- | --- |
 | Replace `target` with `missing` or `dQty` | `MISSING_ENDPOINT` at `classes[0].target` |
 | Set `source` to `dHolding` | `INVALID_RELATION` at `classes[0].source` |
@@ -380,9 +379,12 @@ requires no geometry.
 | Supply a second name as `label` or an unknown placement | `INVALID_DATA` at `classes[0].label` or `classes[0].namePlacement` |
 | No clear route for the complete symbol | `NO_SPACE` at `classes[0]` during layout, identifying the owner and ends |
 
-**Plan the whole symbol together.** The existing `routeRelation` chooses
-a path and label positions. Its `anchor` can be a label or the bounds
-of a segment. Either can put a dashed line off the visible stroke.
+**Plan the whole symbol together.** Lay out ordinary classes first.
+Route each association class as soon as both ends have positions.
+If the remaining boxes depend on one another in a cycle, layout reports
+`NO_SPACE` on the first unresolved class. Route ordinary relationships
+after the boxes are in place. In `routeRelation`, the label anchor can
+lie off the stroke, so `placeAttachment` uses the visible path directly.
 
 1. Reuse class measurement for the box, stereotype and member rows.
    Allocate space beside the association for its box. Keep the box as
@@ -410,8 +412,8 @@ the path and attachment together. If replanning fails, refit the last
 complete scene. Keep the [pending keyboard choice](#keyboard-focus-on-resize)
 and selected ID, with no selection event. The principal layout risk
 is a readable attachment among parallel paths at narrow widths.
-[UP-09](components/testing.md#holding-design) separates the static
-design review from the browser trials needed to resolve that risk.
+[UP-09 and AC-22](components/testing.md#holding-design) cover the design
+review and browser checks for this behavior.
 
 ## Project opening
 

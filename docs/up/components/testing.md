@@ -86,6 +86,7 @@ cover the subset of navigation that uses a project snapshot.
 | V12 · Only messages under a guard belong to its operand | AC-17 | In the route example, check that the write precedes the frame and the dashed line divides confirmation from refusal. In the suite example, check that execution and summary lie outside the loop. Compare the index, keyboard order, pointer events and host selections with each original message and model ID. |
 | V13 · Guard text and messages remain distinct | AC-18 | Put a loop around a rightmost self-call before the alternatives. Use a long markup-like guard. Check its literal rendering, wrapping, frame bounds and the gap for an unguarded message. |
 | V14 · A rejected fragment preserves the active occurrence | AC-19 | Select the refusal and attempt invalid updates and indexing with bad operators, counts, guards and message spans. Require diagnostics, unchanged SVG and camera, the same selected option and lookup, and no events. |
+| V15 · One association class has one identity across its visible parts | [AC-21 through AC-24](#holding-design) | Follow *Holding* and its quantity between class views. Check the attachment on resize and preserve the current view when a destination fails. |
 
 ### Desktop procedure
 
@@ -138,7 +139,7 @@ uses isolated mode so a checkout cannot satisfy the installed import.
 | PKG-01 | Run the native lifecycle tests. Change only the package version in a disposable source fixture and require rejection before the destination exists. |
 | PKG-02 | Rehearse the release script against a disposable local remote. Verify that the tag, project, browser and CMDB versions advance together. Build the source archive and wheel with `python -m build` and install the wheel offline. Check both licenses, asset bytes, script order and the absence of runtime dependencies. |
 | PKG-03 | Run the package check separately with a mismatched tag, an extra distribution and a changed installed vendor license. Each must fail before the upload job can run. |
-| PKG-04 | Upgrade a disposable pip environment, put the browser checks and demo alongside its installed package and execute AC-01 through AC-19. Uninstall with pip and confirm the package is gone. |
+| PKG-04 | Upgrade a disposable pip environment, put the browser checks and demo alongside its installed package and execute AC-01 through AC-24. Uninstall with pip and confirm the package is gone. |
 
 ### Local evidence
 
@@ -202,7 +203,8 @@ From the repository root run
 `python3 -B -m tests.preview_scenarios > /tmp/bmuml-scenarios.html`
 and open the file in a desktop browser. The [preview](../../../tests/preview_scenarios.py)
 reads the [architecture](../architecture.md), [analysis model](../analysis.md),
-[design model](../design.md) and every `UC-*.md` directly.
+[design model](../design.md), every `UC-*.md` and the two
+[inventory examples](../design.md#association-class-input) directly.
 It loads this checkout’s package assets. Choose a title in the index to
 inspect a view. Each heading should report PASS.
 
@@ -247,8 +249,8 @@ On the working tree based on `60e0a01`, the three goals and these three
 outcomes matched the scenario. Chrome 159 and offscreen Qt WebEngine
 6.12.0 rendered all 28 diagrams and passed the keyboard checks at
 1440 × 960 and 640 × 960. Qt reported graphics initialization warnings.
-The activity shows the requested behavior. Rendering and selecting
-association classes in either class view remain unimplemented.
+That review covered the activity. [AC-21 through AC-24](#holding-design)
+exercise the notation in both class views.
 
 ### Analysis model
 
@@ -301,8 +303,8 @@ links matched class associations, all eight actor links reached boundaries
 and all 41 messages followed their named links. Chrome 159 and offscreen
 Qt WebEngine 6.12.0 passed rendering and keyboard checks for 31 diagrams
 at 1440 × 960 and 640 × 960. Qt reported graphics initialization warnings.
-These checks exercise the documentation diagrams. Association class
-rendering and interaction still require implementation and acceptance tests.
+These checks exercise the documentation diagrams. See the
+[feature tests](#holding-design) for rendering and interaction.
 
 ### Design model
 
@@ -322,7 +324,7 @@ to the model and scene, then trace the [view change](../analysis.md#following-ho
 to its three possible outcomes. Only the successful branch may request
 selection in the destination.
 
-| Proposed input | Expected keyboard order | Expected mapped IDs in reference order |
+| Input | Expected keyboard order | Expected mapped IDs in reference order |
 | --- | --- | --- |
 | [Analysis](../examples/holding-analysis.json) | h, t, aHolding, aQty | aHolding, aQty |
 | [Design](../examples/holding-design.json) | dHolding, dQty, dAdjust, holder, binType | dHolding, dQty |
@@ -336,17 +338,30 @@ order. Chrome 159 and offscreen Qt WebEngine 6.12.0 passed the rendering
 and keyboard checks for all 34 documentation diagrams at 1440 × 960 and
 640 × 960. Qt reported graphics initialization warnings.
 
-**Current feature baseline.** The proposed inputs are outside the
-diagram preview. In Chrome, BMUml 1.3.0 `references` reported
+**Before implementation.** In Chrome, BMUml 1.3.0 `references` reported
 `UNSUPPORTED_TYPE` at `classes[2].type` in analysis and
-`classes[0].type` in design. The following acceptance checks are planned.
+`classes[0].type` in design. The [browser suite](../../../tests/browser.js)
+now exercises both inputs.
 
-| Case | Procedure and expected result after implementation |
+| Case | Procedure and expected result |
 | --- | --- |
 | AC-21 · Identity | Open both inputs and compare keyboard order and mapped IDs with the table. Select path, title and attachment in turn. Expect one event for the owner. Select rows by pointer and keyboard. Verify each member and owner, including the unmapped operation. Inspect both path and box highlights. |
 | AC-22 · Geometry | Try all three name placements. Add a parallel association and an ordinary relationship to the box. Fit, pan, zoom and resize between 1280 × 720 and 360 × 640. Check that the dashed segment joins the box border to the interior of the correct clipped path, including a bend or diagonal. Inspect end markings, headings, compartments, hit targets, selection and pending focus. |
 | AC-23 · Navigation | Follow *Holding* and its attribute in both directions. Repeat with two occurrences of the same record. Require an explicit choice for ambiguous matches. Changing only name placement preserves selection. Replacing the selected occurrence with an ordinary class clears it once. |
 | AC-24 · Refusal | With a valid selection, apply the [invalid inputs](../design.md#validation-and-layout) to indexing, rendering and replacement. Compare error code and field. A well-formed but unplaceable example must index successfully and fail only at layout. Verify the previous selection, focus, camera, lookup and event count. Recheck ordinary class diagrams with AC-11 through AC-16 and resize with AC-20. |
+
+**Issue #2 verification.** On the Linux working tree based on `097d749`,
+Chrome 159 and offscreen Qt WebEngine 6.12.0 passed AC-01 through AC-24.
+Both engines rendered all 36 scenario diagrams and verified keyboard
+order at 1440 × 960 and 640 × 960. All 11 gallery examples passed at
+both widths and in Chrome at 390 and 320 pixels. Qt reported graphics
+initialization warnings.
+
+In the [offline demo](../../../demo/index.html), Chrome followed
+`aHolding` to `dHolding` and `dQty` back to `aQty`. Selecting `dAdjust`
+offered no destination. Both demo inputs matched the editable examples.
+The nine library and 22 desktop tests passed using temporary destinations,
+offline wheels and an isolated MariaDB fixture.
 
 #### Implementation review at 5fd3dfe
 

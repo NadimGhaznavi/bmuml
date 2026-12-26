@@ -13,7 +13,7 @@ usable and why clearing a highlight can leave case details on screen.
 
 This model reconstructs the responsibilities behind the three existing
 [actor goals](README.md#application-goals) and extends them for
-[UC-002.A](#association-class-identity), which awaits implementation.
+[UC-002.A](#association-class-identity).
 The package boundaries and class names describe the work
 participants share, without prescribing the structure of the program.
 The grouping follows *The Unified Software Development Process*, chapter 8,
