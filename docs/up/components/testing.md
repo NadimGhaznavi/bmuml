@@ -1,12 +1,12 @@
 # UC-TESTING · Evaluate the diagram views
 
-[UC-001](../UC-001.md) · [UC-002](../UC-002.md) · [Testing 0.3.0](../../../.agents/skills/bmforge-testing/references/specification.md) · [Graph contract](visualization.md)
+[UC-001](../UC-001.md) · [UC-002](../UC-002.md) · [UC-003](../UC-003.md) · [Testing 0.3.0](../../../.agents/skills/bmforge-testing/references/specification.md) · [Graph contract](visualization.md)
 
 ## Required observations
 
 The architect owns the notation decision. The BMUml maintainer verifies
-the distribution and standalone browser experience. The BMForge integrator
-observes the same flows inside Qt WebEngine and verifies trace resolution.
+the distribution, standalone browser and BMUml desktop experience in Qt
+WebEngine. A consuming host owns resolution against its own live records.
 Each target needs separate evidence. One successful run cannot settle another.
 
 | Rule and source | Outcome | Target | Cases |
@@ -71,7 +71,8 @@ remain untested. The release checkpoint identifies the reviewed commit.
 [UC-002](../UC-002.md) adds the following obligations to UC-001. The
 maintainer runs the [acceptance page](../../../tests/browser.html) against
 the [sample projections](../../../demo/scenarios.js) in desktop Chrome and
-Qt WebEngine. The BMForge integrator owns the live model checks.
+Qt WebEngine. The demo uses example records. The [desktop cases](#desktop-browser)
+cover the subset of navigation that uses a project snapshot.
 
 | Rule | Case | Procedure and expected observation |
 | --- | --- | --- |
@@ -178,14 +179,30 @@ The preview exercised local assets with substituted site URLs and a test
 layout. The GitHub build, shared theme and live domain require separate
 [publication evidence](github-pages.md#acceptance).
 
+## Desktop browser
+
+[UC-003](../UC-003.md#acceptance) gives the command and opt-in settings.
+Use a new fixture database, a SELECT-only test login, offline wheels and
+temporary destinations. The desktop and library have independent installers.
+
+| Case and obligation | Procedure and expected observation |
+| --- | --- |
+| DESK-01 · [Snapshot mapping](db-server.md) | In [BrowserBoundaryTests](../../../desktop_tests/test_browser.py) supply three cases with different step counts. Compare each ordered tuple, including the empty one. Round-trip markup-like data, check English keys, asset order, config rejection and pinned copies. |
+| DESK-02 · [Read-only access](db-server.md) | In [BrowserDatabaseTests](../../../desktop_tests/test_browser.py) load the fixture, check one completed transaction, project data and connection settings. Expect a missing project for a SQL-like key. Require a permission error on the fixture update and an unchanged snapshot. |
+| DESK-03 · [Two selection paths](../UC-003.md#analysis) | In [BrowserGuiTests](../../../desktop_tests/test_browser_gui.py) use overlapping actor and case IDs and a shared actor. Pick a second case by sidebar and return by keyboard. Compare the diagram selection, pressed button and displayed fields. Escape clears the highlight and retains the detail. |
+| DESK-04 · [Startup outcomes](../UC-003.md#startup-outcomes) | Omit and then empty the page script in a [temporary asset directory](../../../desktop_tests/test_browser.py). Require page creation to fail. In [Qt](../../../desktop_tests/test_browser_gui.py) open an empty snapshot, then one with an unnamed actor. Require an empty state for the first and a field diagnostic with no diagram for the second. Read the first case and switch to the second by sidebar. |
+| DESK-05 · [Deployment ownership](../UC-003.md#native-installation) | Run the [command checks](../../../desktop_tests/test_command.py) and [offline lifecycle](../../../desktop_tests/test_browser_lifecycle.py). Reject command collisions, preserve settings and the last successful marker on failure, retry and run the installed command without its source. Remove twice and compare the model. |
+
 ## Scenario diagrams
 
 From the repository root run
 `python3 -B -m tests.preview_scenarios > /tmp/bmuml-scenarios.html`
 and open the file in a desktop browser. The [preview](../../../tests/preview_scenarios.py)
-reads the Markdown directly and loads this checkout’s package assets.
+reads the [architecture](../architecture.md) and every `UC-*.md` directly.
+It loads this checkout’s package assets. Choose a title in the index to
+inspect a view. Each heading should report PASS.
 
-- **UP-01** Check the four titles and compare the class view with
+- **UP-01** Compare the scenario ownership view with
   [UC-001.A](../UC-001.md#uc-001a--follow-a-scenario). Each link and
   message names both endpoints. A message references exactly one link.
 - **UP-02** The preview steps through each sequence with Arrow Down and
@@ -193,6 +210,34 @@ reads the Markdown directly and loads this checkout’s package assets.
   on every alternative. Compare the branches with the prose. Missing
   details preserve M4, invalid replacements preserve the previous scene
   and only a valid projection reveals a new occurrence in [UC-002](../UC-002.md).
+- **UP-03** Follow each [architect goal](../architecture.md#use-cases)
+  to its analysis collaboration. Check that the viewer identifies M4,
+  the host offers both occurrences and the desktop reads the chosen case
+  locally. Compare the design views with the linked owners. Across all
+  views the preview checks the option count and one event per keyboard
+  choice against the source IDs, model IDs, labels and guards.
+- **UP-04** Compare [library delivery](../architecture.md#deployment)
+  with [desktop delivery](../UC-003.md#deployment). Only the desktop
+  needs database access. Follow the startup branches for a failed read,
+  empty result, ready diagram and rendering failure. A rendered activity
+  diagram establishes the notation. DESK-01–05 exercise the application.
+
+### Model review on the 1.3.0 codebase
+
+On the Linux working tree based on `feb31f7`, the architecture and three
+scenarios contained 16 views across eight diagram types. The review
+compared their responsibilities and alternatives with the source paths
+above. The following checks used local files and disposable installations.
+
+| Target | Observed result |
+| --- | --- |
+| Headless Chrome 159 and offscreen Qt WebEngine 6.12.0 | All 16 views rendered and passed keyboard checks at 1440 × 960 and 640 × 960. The browser acceptance page passed AC-01 through AC-19 in both engines. Qt reported graphics initialization warnings. |
+| Python 3.13.5 | Nine native library tests passed. The local vendor files matched the visualization pin. |
+| Desktop with MariaDB 11.8.9, a private socket and offline wheels | All 20 tests passed, including DESK-01–05. The fixture account could read the project and could not update it. The sidebar remained usable after an invalid overview. |
+
+This run did not exercise a live model, TCP certificates, spoken output,
+published packages or a production deployment. It is separate from the
+[release checkpoint](checkpoint.md).
 
 ### BMForge 0.35.0 iteration
 

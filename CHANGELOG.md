@@ -4,12 +4,23 @@
 
 ### Summary
 
-All 13 pinned skills match BMForge v0.39.4. The DevLog guidance clarifies
-when to start tracking and how concurrent sessions affect time estimates.
+Architects can trace all three BMUml use cases through 16 editable diagrams
+to the implementation, deployment and tests. All 13 pinned skills match
+BMForge v0.39.4.
+
+### Added
+
+- Documented the shared architecture, analysis collaborations, record
+  identity, desktop snapshot and delivery paths. Linked the desktop
+  acceptance cases to the tests and their local results.
+- Extended the offline preview to check keyboard selection across all eight
+  diagram types. Added checks for missing and empty desktop scripts and
+  sidebar navigation when the overview fails.
 
 ### Changed
 
-- Updated the DevLog skill and project notes for BMForge v0.39.4.
+- Updated the DevLog skill and project notes for BMForge v0.39.4 to clarify
+  when tracking starts and how concurrent sessions affect time estimates.
 - Refreshed the pinned skills, manager and component documentation for
   BMForge v0.39.3. Synced the desktop database helper’s version marker
   with the canonical 0.7.0 template. Database behavior is unchanged.

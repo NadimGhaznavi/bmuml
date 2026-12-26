@@ -12,6 +12,13 @@ For [UC-002](../UC-002.md), follow the same message through its model ID
 to the sequence view and the analysis operation. [AC-11](testing.md#model-navigation)
 checks the shared contract in both directions.
 
+For [UC-003](../UC-003.md), work back from the sidebar's pressed button
+through [case lookup](../../../bmuml_desktop/ui/app.js) to the
+[read-only snapshot](db-server.md). [DESK-03](testing.md#desktop-browser)
+checks that both choices reach the same record. See the
+[shared architecture](../architecture.md) for the responsibilities
+carried across scenarios.
+
 The original PDFs capture the design review. Maintain current decisions
 in the editable scenario and record observations per target in the
 [release review](checkpoint.md). Keep links relative for offline use.

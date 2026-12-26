@@ -2,6 +2,13 @@
 
 [Scenarios](../README.md) · [Checkpoint 0.2.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
+## 1.3.0 Freesia
+
+The [Freesia review](../review-1.3.0.md) covers the [desktop browser](../UC-003.md),
+its separate installer and the library distribution boundary. See the
+[desktop cases](testing.md#desktop-browser) for current regression coverage.
+The rehearsal and subsequent model checks are iteration evidence only.
+
 ## 1.2.1 Aster
 
 Review the [Pages theme](github-pages.md), [scenario views](testing.md#scenario-diagrams),

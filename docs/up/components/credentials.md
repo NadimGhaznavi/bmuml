@@ -18,3 +18,12 @@ through PyPI and updates the GitHub secret separately.
 The [checkpoint](checkpoint.md) checks the declaration. The
 [lifecycle tests](../../../tests/test_installation.py) verify decommission
 confirmation using disposable files.
+
+## Desktop reader
+
+[UC-003](../UC-003.md) reads an externally managed account from its
+[settings](../../../conf/bmforge.example.json) and the environment variable
+named by `password_env`. The [database interface](db-server.md) needs SELECT
+access only. The password stays outside the connection file, page data and
+wheel. The desktop uninstaller removes its owned settings and leaves the
+external account to its owner. See [DESK-02 and DESK-05](testing.md#desktop-browser).

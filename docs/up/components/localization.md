@@ -11,3 +11,11 @@ loading without a runtime translation request or Python interpreter.
 [Browser checks](../../../tests/browser.js) verify diagnostic codes,
 English text alternatives and literal markup-like labels. English is the
 only supplied language.
+
+The [desktop page](../../../bmuml_desktop/interface/UseCasePage.py) also
+needs English text before a diagram exists, including startup failures and
+an empty project. [DText](../../../bmuml_desktop/constants/DText.py) names
+the [catalogue keys](../../../bmuml_desktop/locales/en.json). The
+[launcher](../../../bmuml_desktop/__main__.py) selects the language and
+reports startup errors. [DESK-01 and DESK-04](testing.md#desktop-browser)
+cover the catalogue and [UC-003](../UC-003.md) outcomes.

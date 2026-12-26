@@ -73,6 +73,19 @@ class BrowserBoundaryTests(unittest.TestCase):
                          [*(path.as_uri() for path in bmuml.SCRIPTS), 'app.js'])
         self.assertNotIn('/opt/prod/bmuml', html)
 
+    def test_missing_or_empty_page_script_stops_page_creation(self):
+        page = UseCasePage(Localizer(DDesktop.LOCALES_DIR), 'en')
+        with TemporaryDirectory() as temporary:
+            assets = Path(temporary)
+            for name in ('index.html', 'style.css'):
+                (assets / name).write_bytes((DDesktop.STATIC_DIR / name).read_bytes())
+            with patch.object(DDesktop, 'STATIC_DIR', assets):
+                with self.assertRaisesRegex(FileNotFoundError, 'app[.]js'):
+                    page.render(sample_view())
+                (assets / 'app.js').touch()
+                with self.assertRaisesRegex(ValueError, 'Empty browser asset.*app[.]js'):
+                    page.render(sample_view())
+
     def test_configuration_requires_explicit_secrets_and_valid_external_values(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / 'connection.json'
