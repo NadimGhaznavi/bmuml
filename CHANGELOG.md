@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-26 @ 18:13
+
 ### Summary
 
 All eight interactive UML views now use Bear & Moose colours and typography.
