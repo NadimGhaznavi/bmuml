@@ -2,6 +2,26 @@
 
 [Scenarios](../README.md) · [Checkpoint 0.2.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
+## 1.5.0 Oak
+
+Review the [interactive presentation](visualization.md#interactive-presentation)
+since `v1.4.0` on `feat/maint-1.4.1`. The library owns the toolbar and
+both drawing layers. The gallery defers to the toolbar for hover and
+focus. Keep the packaged stylesheet and renderer together in each host.
+The engine, public API, model data and desktop SQL contract are unchanged.
+
+Use Q1 through Q5 below. [AC-25](testing.md#interactive-presentation)
+checks the visual states for UC-001 and UC-002. Keep the existing routing,
+selection and rejection cases to detect layout failures after font changes.
+The gallery, offline examples and UC-003 Qt tests exercise different host
+styles and navigation. Retain the disposable database, offline wheels and
+native ownership checks to verify delivery independently of rendering.
+No cases or dependencies were retired.
+
+Record the exact candidate and rerun results in the local checkpoint.
+Check Git refs, DevLog, Pages and PyPI after publication. Production
+installation and live model adoption remain separate decisions.
+
 ## 1.4.0 Elm
 
 Review the changes since `v1.3.0` on `feat/maint-1.3.1`. The

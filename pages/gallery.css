@@ -62,8 +62,8 @@
 }
 #occurrences button::after { content: ' →'; }
 .gallery-examples button[aria-pressed=true] { color: white; border-color: #81c4ff; background: #164473; }
-#gallery button:hover { color: white; background: #203958; }
-#gallery button:focus-visible, #gallery summary:focus-visible { outline: 2px solid #16d8ff; outline-offset: -3px; }
+#gallery button:not(.bmu-tool):hover { color: white; background: #203958; }
+#gallery button:not(.bmu-tool):focus-visible, #gallery summary:focus-visible { outline: 2px solid #16d8ff; outline-offset: -3px; }
 #gallery .gallery-canvas { height: clamp(440px, 49vh, 540px); }
 .gallery-examples[data-kind=sequence] + .gallery-canvas { height: 660px; }
 .gallery-examples[data-kind=activity] + .gallery-canvas { height: 580px; }
