@@ -314,6 +314,40 @@ Read the sequences beside the implementation. An accurate diagram can
 describe a defect. The preview checks the diagram, while the following
 procedures check the application.
 
+#### Holding design
+
+**UP-09 · Review the [UC-002.A design](../design.md#association-classes).**
+Trace the [whole and member choices](../analysis.md#selecting-holding)
+to the model and scene, then trace the [view change](../analysis.md#following-holding)
+to its three possible outcomes. Only the successful branch may request
+selection in the destination.
+
+| Proposed input | Expected keyboard order | Expected mapped IDs in reference order |
+| --- | --- | --- |
+| [Analysis](../examples/holding-analysis.json) | h, t, aHolding, aQty | aHolding, aQty |
+| [Design](../examples/holding-design.json) | dHolding, dQty, dAdjust, holder, binType | dHolding, dQty |
+
+**Design review on the working tree based on `2bbeb13`.** Both JSON
+examples parsed. A separate inspection confirmed unique IDs, resolvable
+ends, the two `0..*` markings and matching record keys for *Holding*
+and *quantity* across views. The design input declares its ends after
+the association class. Both sequences matched the intended branch
+order. Chrome 159 and offscreen Qt WebEngine 6.12.0 passed the rendering
+and keyboard checks for all 34 documentation diagrams at 1440 × 960 and
+640 × 960. Qt reported graphics initialization warnings.
+
+**Current feature baseline.** The proposed inputs are outside the
+diagram preview. In Chrome, BMUml 1.3.0 `references` reported
+`UNSUPPORTED_TYPE` at `classes[2].type` in analysis and
+`classes[0].type` in design. The following acceptance checks are planned.
+
+| Case | Procedure and expected result after implementation |
+| --- | --- |
+| AC-21 · Identity | Open both inputs and compare keyboard order and mapped IDs with the table. Select path, title and attachment in turn. Expect one event for the owner. Select rows by pointer and keyboard. Verify each member and owner, including the unmapped operation. Inspect both path and box highlights. |
+| AC-22 · Geometry | Try all three name placements. Add a parallel association and an ordinary relationship to the box. Fit, pan, zoom and resize between 1280 × 720 and 360 × 640. Check that the dashed segment joins the box border to the interior of the correct clipped path, including a bend or diagonal. Inspect end markings, headings, compartments, hit targets, selection and pending focus. |
+| AC-23 · Navigation | Follow *Holding* and its attribute in both directions. Repeat with two occurrences of the same record. Require an explicit choice for ambiguous matches. Changing only name placement preserves selection. Replacing the selected occurrence with an ordinary class clears it once. |
+| AC-24 · Refusal | With a valid selection, apply the [invalid inputs](../design.md#validation-and-layout) to indexing, rendering and replacement. Compare error code and field. A well-formed but unplaceable example must index successfully and fail only at layout. Verify the previous selection, focus, camera, lookup and event count. Recheck ordinary class diagrams with AC-11 through AC-16 and resize with AC-20. |
+
 #### Implementation review at 5fd3dfe
 
 These targeted checks used temporary fixtures on Linux. They are

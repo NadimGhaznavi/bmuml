@@ -5,7 +5,7 @@
 ### Summary
 
 Architects can follow all three use cases from the analysis model through
-design, deployment and tests. The offline preview includes 31 editable
+design, deployment and tests. The offline preview includes 34 editable
 diagrams and all 13 pinned skills match BMForge v0.39.4. Desktop upgrades
 reject incomplete browser assets before changing the installation.
 The gallery retains the current view if a switch fails, and resizing a
@@ -22,6 +22,10 @@ diagram keeps keyboard focus on the pending choice.
 
 ### Added
 
+- Proposed a single association class entry for both class views in
+  [issue #2](https://github.com/NadimGhaznavi/bmuml/issues/2). The design
+  includes editable inventory examples and shows how the viewer would
+  anchor the symbol, select a member and refuse an invalid destination.
 - Traced selection of an association class and its members through the
   analysis model. Two collaborations show how an architect identifies
   *Holding* and follows it to a chosen design occurrence.

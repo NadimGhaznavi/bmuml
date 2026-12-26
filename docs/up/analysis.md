@@ -278,8 +278,8 @@ It describes the viewer's responsibilities using existing class notation.
 The specialized occurrence inherits its local identity and optional
 record reference from Occurrence. It knows the two participating classes and
 their end multiplicities in this example. The dashed attachment has
-no independent identity. These responsibilities leave the representation
-of the input and the drawing technique open for design.
+no independent identity. The [design realization](design.md#association-classes)
+maps this occurrence to one selectable item with several visible parts.
 
 ### Selecting Holding
 
