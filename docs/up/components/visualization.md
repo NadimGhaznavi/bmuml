@@ -50,6 +50,22 @@ lifelines and messages in time order, including replies and self-calls.
 Every selectable symbol, connector and annotation has a keyboard option
 and can carry a host model ID. See the [input formats](../../../pages/guide.md#diagram-descriptions).
 
+## Interactive presentation
+
+All eight views share the [Bear & Moose palette](graphics.md). The
+[stylesheet](../../../bmuml/bmuml.css) defines the colours on each viewer.
+The [renderer](../../../bmuml/bmuml.js) reads them for Cytoscape lines,
+arrowheads and embedded icons. SVG uses the same colours for UML shapes
+and annotations. Neither layer needs a remote font or a runtime skill.
+
+Orange outlines identify symbols on the midnight canvas. White arrows
+show direction. Selection adds weight and amber emphasis, while a dashed
+outline shows the pending keyboard choice. Selecting a class member fills
+its row and keeps the owner's name visible. The canvas measures bold
+headings and regular annotations in the same local font stack used by SVG.
+Collaboration captions keep their underline and regular weight so that
+long instance names leave room for adjacent messages.
+
 ## Acceptance
 
 The pin and license can be verified independently of the renderer.
@@ -61,7 +77,8 @@ Keep the same checks on the delivered copies.
 | [Engine][engine] | `5f3b5b529546d5af1fc5628590af033b74511a5b6f789f5f4682845863228b91` |
 | [License][license] | `eb319c6e6f233607f71e8e2f450391751883cfc0eeb3ca7ef574c13d1d9c2203` |
 
-See [test cases and evidence](testing.md) for the review and separate browser and Qt checks.
+See [AC-25](testing.md#interactive-presentation) for appearance and
+[the test model](testing.md) for separate browser and Qt checks.
 
 [engine]: ../../../.agents/skills/bmforge-visualization/references/source/cmdb/cmdb/server/static/vendor/cytoscape-3.34.3.min.js
 [license]: ../../../.agents/skills/bmforge-visualization/references/source/cmdb/cmdb/server/static/vendor/cytoscape-LICENSE

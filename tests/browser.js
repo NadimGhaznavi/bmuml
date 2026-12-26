@@ -481,6 +481,43 @@ async function associationClasses(diagram) {
   pass('AC-24 Association class diagnostics and preservation');
 }
 
+function presentation(diagram) {
+  const midnight = 'rgb(11, 14, 20)', charcoal = 'rgb(23, 26, 33)', orange = 'rgb(255, 128, 0)';
+  const amber = 'rgb(255, 170, 50)', snow = 'rgb(245, 245, 245)', silver = 'rgb(181, 181, 184)';
+  const style = selector => getComputedStyle(get(selector));
+  diagram.update(useCases);
+  diagram.select(null);
+  const goal = '[data-kind=use-case] ellipse';
+  check(style('.bmu-view').backgroundColor === midnight && style('.bmu-title').borderLeftColor === orange,
+        'midnight canvas and orange title rule');
+  check(style(goal).fill === charcoal && style(goal).stroke === orange, 'goal surface and outline');
+  const caption = style('[data-kind=use-case] text');
+  check(caption.fill === snow && caption.fontWeight === '700' && caption.fontFamily.includes('DejaVu Sans'),
+        'bold snow caption with local font stack');
+  const normal = parseFloat(style(goal).strokeWidth);
+  diagram.select('inspect');
+  press('ArrowRight');
+  check(style(goal).stroke === amber && parseFloat(style(goal).strokeWidth) > normal &&
+        style('.bmu-focus').stroke === snow && style('.bmu-focus').strokeDasharray !== 'none',
+        'selection stays heavier and distinct from pending focus');
+  diagram.update(analysis);
+  check(style('[data-kind=operation] text').fill === silver, 'secondary member label');
+  diagram.select('display');
+  check(style('.bmu-selected rect').fill === amber && style('.bmu-selected text').fill === midnight,
+        'dark text on highlighted member');
+  diagram.update(alternatives);
+  check(style('[data-kind=message] path').stroke === snow && style('[data-fragment] rect').stroke === silver,
+        'sequence arrow and fragment frame');
+  diagram.update(simple);
+  diagram.select('M4');
+  check(style('.bmu-selected path').stroke === amber && style('.bmu-near text').fill === orange,
+        'selected reply differs from its endpoints');
+  press('Escape');
+  check(all('[data-kind=message] path').every(path => getComputedStyle(path).stroke === snow),
+        'clearing selection restores message arrows');
+  pass('AC-25 Bear & Moose presentation, selection and keyboard focus');
+}
+
 async function run() {
   const original = JSON.stringify(simple);
   const diagram = bmuml.render('#a', freeze(simple));
@@ -605,6 +642,7 @@ async function run() {
   await fragments(diagram);
   await resizeWithPendingChoice(diagram);
   await associationClasses(diagram);
+  presentation(diagram);
   const other = bmuml.render(b, simple);
   let otherEvents = 0;
   other.on('select', () => otherEvents++); other.select('a');
