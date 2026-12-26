@@ -12,8 +12,9 @@ usable and why clearing a highlight can leave case details on screen.
 ## Scope and packages
 
 This model reconstructs the responsibilities behind the three existing
-[actor goals](README.md#application-goals). The package boundaries and
-class names are an analysis of those goals. They describe the work
+[actor goals](README.md#application-goals) and extends them for
+[UC-002.A](#association-class-identity), which awaits implementation.
+The package boundaries and class names describe the work
 participants share, without prescribing the structure of the program.
 The grouping follows *The Unified Software Development Process*, chapter 8,
 especially §§8.4 and 8.6.
@@ -28,6 +29,7 @@ set. They make no claims about identifiers in BMForge's live model.
 | --- | --- | --- |
 | UC-001 | [Identify M4 on L2](UC-001.md#analysis) | [Refuse a broken replacement](#refusing-a-replacement) |
 | UC-002 | [Find both appearances](UC-002.md#analysis) | [Reveal the earlier result](#following-the-earlier-result) |
+| UC-002.A | [Identify Holding](#selecting-holding) | [Follow Holding into design](#following-holding) |
 | UC-003 | [Open a project](#opening-a-project) | [Read a case from the snapshot](UC-003.md#analysis) |
 
 | Analysis package | Responsibility | Dependency |
@@ -57,6 +59,7 @@ marks the endpoints. If the host has no details, the reply stays selected.
 | Selection | Control | Resolve one occurrence in the active view. Notify the host once when the choice changes. |
 | Active view | Entity | Hold the accepted description and its occurrences. At most one is selected. Each open view has its own state. |
 | Occurrence | Entity | Identify one selectable element by its local identity and kind. It may refer to one record. A message identifies its link, sender and receiver. |
+| Association class occurrence | Entity | Keep the class and association aspects of one occurrence together. Identify its ends and distinguish its own members from the whole symbol. |
 | View exchange | Boundary | Receive a description from a host and explain a refusal to that host. |
 | View change | Control | Decide whether the proposal is usable and reconcile the current selection on acceptance. |
 | Proposed view | Entity | Describe the candidate elements, references and any required positions while the current view remains usable. |
@@ -224,6 +227,166 @@ work without displaying every diagram. Guarded messages retain their
 own identities and the context of their alternative or repetition.
 See [identity and ownership](UC-002.md#identity-and-ownership) and
 [AC-11 through AC-19](components/testing.md#model-navigation).
+
+### Association class identity
+
+[UC-002.A](UC-002.md#uc-002a--follow-an-association-class) asks how many
+choices a single symbol represents. In the comparison above, *prior*
+and *last* are two choices for one record. In the inventory example
+from [issue #2](https://github.com/NadimGhaznavi/bmuml/issues/2), the
+path and box of one *Holding* are **one choice**.
+
+| What the architect distinguishes | What gives it identity |
+| --- | --- |
+| A holding in the inventory example | With unique ends, the particular holder and bin type identify a link if one exists. Changing its quantity preserves that link. |
+| *Holding* in the model | One association class has a single name, association ends and class members. Its instances include the yard's holding and the driver's holding. |
+| *Holding* in a diagram | One depiction is one local occurrence. The analysis and design occurrences can refer to the same record. A repeated depiction in another location can be another occurrence. |
+| *quantity* in the box | A member occurrence belongs to the depicted *Holding*. Selecting the attribute identifies that member and its owner, even when the host supplies no member record. |
+
+The inventory classes belong to the example. BMUml needs knowledge of
+the symbol and its parts to interpret a choice. The following view
+specializes **Occurrence** in [Diagram exploration](#diagram-exploration).
+It describes the viewer's responsibilities using existing class notation.
+
+<details>
+<summary>Analysis classes · One occurrence for the association and class</summary>
+
+```json bmuml
+{
+  "type": "analysis-class",
+  "title": "One occurrence for the association and class",
+  "classes": [
+    {"id": "surface", "modelId": "analysis/surface", "stereotype": "boundary", "name": "Diagram surface"},
+    {"id": "selection", "modelId": "analysis/selection", "stereotype": "control", "name": "Selection"},
+    {"id": "view", "modelId": "analysis/view", "stereotype": "entity", "name": "Active view"},
+    {"id": "item", "modelId": "analysis/item", "stereotype": "entity", "name": "Occurrence"},
+    {"id": "association", "modelId": "analysis/association-class", "stereotype": "entity", "name": "Association class occurrence",
+     "attributes": [{"id": "name", "label": "shared name"}, {"id": "ends", "label": "association ends"}, {"id": "members", "label": "owned members"}]}
+  ],
+  "relationships": [
+    {"id": "choose", "type": "association", "source": "surface", "target": "selection", "label": "choice"},
+    {"id": "resolve", "type": "association", "source": "selection", "target": "view", "label": "consults"},
+    {"id": "contains", "type": "composition", "source": "view", "target": "item", "sourceMultiplicity": "1", "targetMultiplicity": "1..*"},
+    {"id": "inspect", "type": "association", "source": "selection", "target": "association", "label": "distinguishes parts"},
+    {"id": "specializes", "type": "generalization", "source": "association", "target": "item"}
+  ]
+}
+```
+
+</details>
+
+The specialized occurrence inherits its local identity and optional
+record reference from Occurrence. It knows the two participating classes and
+their end multiplicities in this example. The dashed attachment has
+no independent identity. These responsibilities leave the representation
+of the input and the drawing technique open for design.
+
+### Selecting Holding
+
+**Steps 1–2.** The architect chooses the association path. Diagram surface
+conveys the choice to Selection. Active view supplies the occurrence
+in this diagram. Selection distinguishes the whole symbol from a member
+and asks the surface to show which occurrence was chosen.
+
+<details>
+<summary>Collaboration · Identify Holding from its association path</summary>
+
+```json bmuml
+{
+  "type": "collaboration",
+  "title": "Identify Holding from its association path",
+  "participants": [
+    {"id": "actor", "type": "actor", "name": "Architect"},
+    {"id": "surface", "modelId": "analysis/surface", "type": "boundary", "className": "Diagram surface"},
+    {"id": "selection", "modelId": "analysis/selection", "type": "control", "className": "Selection"},
+    {"id": "view", "modelId": "analysis/view", "type": "entity", "className": "Active view"},
+    {"id": "holding", "modelId": "analysis/association-class", "type": "entity", "name": "holding", "className": "Association class occurrence"}
+  ],
+  "links": [
+    {"id": "input", "source": "actor", "target": "surface"},
+    {"id": "request", "source": "surface", "target": "selection"},
+    {"id": "lookup", "source": "selection", "target": "view"},
+    {"id": "part", "source": "selection", "target": "holding"}
+  ],
+  "messages": [
+    {"id": "pick", "number": "1", "link": "input", "from": "actor", "to": "surface", "label": "Choose path"},
+    {"id": "resolve", "number": "1.1", "link": "request", "from": "surface", "to": "selection", "label": "Identify choice"},
+    {"id": "find", "number": "1.1.1", "link": "lookup", "from": "selection", "to": "view", "label": "Find occurrence"},
+    {"id": "which", "number": "1.1.2", "link": "part", "from": "selection", "to": "holding", "label": "Whole or member?"},
+    {"id": "answer", "number": "1.1.3", "link": "part", "from": "holding", "to": "selection", "label": "Whole symbol"},
+    {"id": "mark", "number": "1.2", "link": "request", "from": "selection", "to": "surface", "label": "Mark Holding"}
+  ]
+}
+```
+
+</details>
+
+Choosing the box next leaves *Holding* selected and sends no duplicate
+selection. The keyboard offers the same occurrence once. Choosing
+`quantity` instead changes the selection to the attribute. An operation
+in the box follows the same member rule. If the host has no record for
+the attribute, it keeps the local selection without silently navigating
+to the owner's record.
+
+### Following Holding
+
+**Steps 2–4.** The [record lookup](UC-002.md#analysis) starts with
+the record supplied for *Holding*. The Occurrence index offers one
+destination per mapped depiction. The path, class box and dashed line
+cannot multiply the destinations. Starting from the record gives the
+same choices. The collaboration starts when the architect chooses one.
+
+<details>
+<summary>Collaboration · Open the chosen design occurrence of Holding</summary>
+
+```json bmuml
+{
+  "type": "collaboration",
+  "title": "Open the chosen design occurrence of Holding",
+  "participants": [
+    {"id": "actor", "type": "actor", "name": "Architect"},
+    {"id": "panel", "modelId": "analysis/panel", "type": "boundary", "className": "Record panel"},
+    {"id": "navigate", "modelId": "analysis/navigate", "type": "control", "className": "Navigation"},
+    {"id": "exchange", "modelId": "analysis/exchange", "type": "boundary", "className": "View exchange"},
+    {"id": "selection", "modelId": "analysis/selection", "type": "control", "className": "Selection"},
+    {"id": "surface", "modelId": "analysis/surface", "type": "boundary", "className": "Diagram surface"}
+  ],
+  "links": [
+    {"id": "input", "source": "actor", "target": "panel"},
+    {"id": "request", "source": "panel", "target": "navigate"},
+    {"id": "change", "source": "navigate", "target": "exchange"},
+    {"id": "choose", "source": "navigate", "target": "selection"},
+    {"id": "show", "source": "selection", "target": "surface"}
+  ],
+  "messages": [
+    {"id": "pick", "number": "1", "link": "input", "from": "actor", "to": "panel", "label": "Choose design"},
+    {"id": "follow", "number": "1.1", "link": "request", "from": "panel", "to": "navigate", "label": "Follow Holding"},
+    {"id": "offer", "number": "1.1.1", "link": "change", "from": "navigate", "to": "exchange", "label": "Offer design view"},
+    {"id": "accept", "number": "1.1.2", "link": "change", "from": "exchange", "to": "navigate", "label": "View accepted"},
+    {"id": "select", "number": "1.1.3", "link": "choose", "from": "navigate", "to": "selection", "label": "Select destination"},
+    {"id": "reveal", "number": "1.1.3.1", "link": "show", "from": "selection", "to": "surface", "label": "Mark Holding"}
+  ]
+}
+```
+
+</details>
+
+The design occurrence now represents the chosen record. Its local
+identity can differ from the one in analysis. The architect can see
+`quantity` on *Holding* between *Holder* and *BinType*.
+
+| Alternative | Responsibility and observable outcome |
+| --- | --- |
+| 2a · No destination | Selection keeps the analysis occurrence usable. With no record, Navigation has nothing to look up. With a record but no design occurrence, Record panel can still show details. |
+| 2b · Several occurrences | Occurrence index supplies distinct destinations. Record panel lets the architect choose. Navigation follows that choice even if every occurrence has the same name. |
+| 4a · Refused view | [View change](#refusing-a-replacement) checks the Proposed view. If *BinType* is missing or the symbol cannot be presented, View exchange reports the reason in place of acceptance. Navigation stops before requesting selection. The analysis view, selection and record lookup remain available. |
+
+**Special requirements.** Diagram surface must preserve the visible
+connection to the association path through resizing, keeping the end
+markings, name and member compartments legible. Selection keeps the
+same occurrence. A plain association remains independently selectable.
+The host and viewer leave the underlying model untouched.
+See the [analysis checks](components/testing.md#holding-analysis).
 
 ## Project browsing
 

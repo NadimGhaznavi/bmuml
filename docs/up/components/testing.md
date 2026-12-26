@@ -277,6 +277,33 @@ The full preview of 22 diagrams passed rendering and keyboard checks at
 6.12.0. Qt reported graphics initialization warnings. This review used
 local project data only.
 
+#### Holding analysis
+
+**UP-08 · Check the realization of UC-002.A.** Read the
+[class view](../analysis.md#association-class-identity) alongside the
+[agreed interaction](../UC-002.md#uc-002a--follow-an-association-class).
+Repeat UP-05 with the additional specialization and both collaborations.
+
+1. In [Selecting Holding](../analysis.md#selecting-holding), substitute
+   the class box for the path. The same occurrence answers both choices.
+   Choosing `quantity` changes the answer to a member with that owner.
+   The attachment contributes no destination.
+2. In [Following Holding](../analysis.md#following-holding), compare
+   two depictions with two parts of one depiction. Only the former can
+   yield two destinations. Without a destination the analysis view stays
+   usable. Substitute a missing *BinType* for a valid destination.
+   Refusal replaces acceptance and ends the exchange before selection.
+
+On the Linux working tree based on `d13d920`, the five analysis class
+views identified 17 distinct classes. In eight collaborations, all 31
+non-actor participants matched their class and stereotype, 23 internal
+links matched class associations, all eight actor links reached boundaries
+and all 41 messages followed their named links. Chrome 159 and offscreen
+Qt WebEngine 6.12.0 passed rendering and keyboard checks for 31 diagrams
+at 1440 × 960 and 640 × 960. Qt reported graphics initialization warnings.
+These checks exercise the documentation diagrams. Association class
+rendering and interaction still require implementation and acceptance tests.
+
 ### Design model
 
 **UP-06 · Trace responsibilities through a design realization.** For each

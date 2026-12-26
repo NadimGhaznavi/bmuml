@@ -21,6 +21,8 @@ library workflow from use cases through analysis, design, components and
 deployment. Every view shares the same [model navigation contract](../../pages/guide.md#model-navigation).
 [UC-002.A · Follow an association class](UC-002.md#uc-002a--follow-an-association-class)
 traces *Holding* from analysis to design for [issue #2](https://github.com/NadimGhaznavi/bmuml/issues/2).
+Its [analysis realization](analysis.md#association-class-identity)
+explains why the path and box make one choice and its members have their own.
 
 [UC-001 · Explore a use-case realization](UC-001.md) follows an architect
 from selecting a scenario through identifying the exact message behind an
