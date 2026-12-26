@@ -226,6 +226,30 @@ inspect a view. Each heading should report PASS.
   empty result, ready diagram and rendering failure. A rendered activity
   diagram establishes the notation. DESK-01–05 exercise the application.
 
+### Association class scenario
+
+**UP-07 · Follow Holding.** Trace the [Architect's second goal](../architecture.md#use-cases)
+to [UC-002.A](../UC-002.md#uc-002a--follow-an-association-class).
+Compare the activity guards with the numbered flow and alternatives.
+With no destination the architect stays in analysis. One or more
+destinations permit an explicit choice. A valid view reveals *Holding*
+in design. A refusal preserves the working selection. The yard and
+driver belong to the inventory example and have no actor links.
+
+Compare the example with figures 14-27 through 14-29 in the UML
+reference cited in UC-002.A. With unique ends, changing three bins to
+four preserves the link. A second holder of the same bin type gives
+a different link. A holder can also have no link to that type. Check
+that the path and class box refer to one element and that the agreed
+keyboard behavior is identified as a BMUml choice.
+
+On the working tree based on `60e0a01`, the three goals and these three
+outcomes matched the scenario. Chrome 159 and offscreen Qt WebEngine
+6.12.0 rendered all 28 diagrams and passed the keyboard checks at
+1440 × 960 and 640 × 960. Qt reported graphics initialization warnings.
+The activity shows the requested behavior. Rendering and selecting
+association classes in either class view remain unimplemented.
+
 ### Analysis model
 
 **UP-05 · Check the collaborations against the classes.** Start from the

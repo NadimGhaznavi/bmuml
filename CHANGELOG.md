@@ -5,7 +5,7 @@
 ### Summary
 
 Architects can follow all three use cases from the analysis model through
-design, deployment and tests. The offline preview includes 27 editable
+design, deployment and tests. The offline preview includes 28 editable
 diagrams and all 13 pinned skills match BMForge v0.39.4. Desktop upgrades
 reject incomplete browser assets before changing the installation.
 The gallery retains the current view if a switch fails, and resizing a
@@ -22,6 +22,12 @@ diagram keeps keyboard focus on the pending choice.
 
 ### Added
 
+- Documented how an architect would follow the *Holding* association
+  class from analysis to design, including unavailable and invalid
+  destinations ([#2](https://github.com/NadimGhaznavi/bmuml/issues/2)).
+  Clarified UML identity and default uniqueness and distinguished them
+  from the agreed keyboard behavior.
+  Rendering association classes is still pending.
 - Mapped the analysis classes to working interfaces and state owners in
   the design model. Documented how to reproduce incomplete desktop upgrades,
   failed gallery switches and a change of keyboard focus during resize.

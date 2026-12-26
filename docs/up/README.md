@@ -19,6 +19,8 @@ See the [Freesia review](review-1.3.0.md).
 [UC-002 · Follow a model record across diagrams](UC-002.md) covers the
 library workflow from use cases through analysis, design, components and
 deployment. Every view shares the same [model navigation contract](../../pages/guide.md#model-navigation).
+[UC-002.A · Follow an association class](UC-002.md#uc-002a--follow-an-association-class)
+traces *Holding* from analysis to design for [issue #2](https://github.com/NadimGhaznavi/bmuml/issues/2).
 
 [UC-001 · Explore a use-case realization](UC-001.md) follows an architect
 from selecting a scenario through identifying the exact message behind an

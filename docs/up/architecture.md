@@ -41,6 +41,12 @@ goals in order.
 
 </details>
 
+[UC-002.A · Follow an association class](UC-002.md#uc-002a--follow-an-association-class)
+applies the second goal to the inventory example in
+[issue #2](https://github.com/NadimGhaznavi/bmuml/issues/2). The Architect
+still follows a record across diagrams. *Holding* is the subject of that
+inspection, so the actor and the three goals above stay the same.
+
 ## Analysis
 
 The [analysis model](analysis.md) groups the responsibilities into diagram
