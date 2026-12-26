@@ -84,6 +84,10 @@ that record, but a missing record cannot erase a valid selection.
 
 ## Design
 
+The [design model](design.md) maps analysis roles to subsystems, owners
+and interactions. Its [review](design.md#implementation-review) compares
+these shared rules with behavior in the two example hosts and the desktop.
+
 Each call to `render` creates a handle over private state. The following
 decisions explain why a change can affect several scenarios at once.
 

@@ -9,7 +9,8 @@ import bmuml
 def views():
     root = Path(__file__).resolve().parents[1]
     model = root / 'docs/up'
-    for path in [model / 'architecture.md', model / 'analysis.md', *sorted(model.glob('UC-*.md'))]:
+    shared = [model / name for name in ('architecture.md', 'analysis.md', 'design.md')]
+    for path in [*shared, *sorted(model.glob('UC-*.md'))]:
         blocks = re.findall(r'^```json bmuml\n(.*?)^```$', path.read_text(), re.M | re.S)
         if not blocks:
             raise ValueError(f'No BMUml views in {path}')

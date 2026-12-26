@@ -5,8 +5,10 @@
 Start with the [use-case model](architecture.md#use-cases) to identify the
 architect's goal. The [analysis model](analysis.md) follows each goal through
 the participating classes and their collaborations. Continue to the
-[shared design](architecture.md#design), [implementation and deployment](architecture.md#artifacts)
+[design model](design.md), [implementation and deployment](architecture.md#artifacts)
 and [test model](components/testing.md) to see how to verify the outcome.
+The [implementation review](design.md#implementation-review) separates findings
+from proposed changes.
 
 ## Application goals
 
@@ -27,7 +29,8 @@ Run the [demo](../../demo/index.html) and [browser checks](../../tests/browser.h
 locally. The example model is illustrative. BMForge owns the actual model.
 
 The [offline scenario preview](components/testing.md#scenario-diagrams)
-renders the architecture, analysis model and all three scenarios from editable BMUml JSON.
+renders the architecture, analysis and design models and all three scenarios
+from editable BMUml JSON.
 It checks keyboard selection across all eight diagram types.
 
 ## Shared capabilities

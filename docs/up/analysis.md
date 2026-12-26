@@ -1,6 +1,6 @@
 # BMUml analysis model
 
-[Use cases](architecture.md#use-cases) · [Shared selection](architecture.md#analysis) · [Acceptance](components/testing.md#analysis-model)
+[Use cases](architecture.md#use-cases) · [Shared selection](architecture.md#analysis) · [Design realizations](design.md) · [Acceptance](components/testing.md#analysis-model)
 
 An architect sees two results named *Test Result*. How can the viewer
 highlight the earlier one, even when both refer to the same record?

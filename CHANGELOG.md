@@ -5,11 +5,14 @@
 ### Summary
 
 Architects can follow all three use cases from the analysis model through
-design, deployment and tests. The offline preview includes 22 editable
+design, deployment and tests. The offline preview includes 27 editable
 diagrams and all 13 pinned skills match BMForge v0.39.4.
 
 ### Added
 
+- Mapped the analysis classes to working interfaces and state owners in
+  the design model. Documented how to reproduce incomplete desktop upgrades,
+  failed gallery switches and a change of keyboard focus during resize.
 - Connected 16 analysis classes across six collaborations. The new views
   explain how the viewer refuses a broken replacement, how an architect
   selects one of several occurrences and how the browser opens a project.

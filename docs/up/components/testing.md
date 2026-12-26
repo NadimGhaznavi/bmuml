@@ -198,8 +198,8 @@ temporary destinations. The desktop and library have independent installers.
 From the repository root run
 `python3 -B -m tests.preview_scenarios > /tmp/bmuml-scenarios.html`
 and open the file in a desktop browser. The [preview](../../../tests/preview_scenarios.py)
-reads the [architecture](../architecture.md), [analysis model](../analysis.md)
-and every `UC-*.md` directly.
+reads the [architecture](../architecture.md), [analysis model](../analysis.md),
+[design model](../design.md) and every `UC-*.md` directly.
 It loads this checkout’s package assets. Choose a title in the index to
 inspect a view. Each heading should report PASS.
 
@@ -249,6 +249,73 @@ The full preview of 22 diagrams passed rendering and keyboard checks at
 1440 × 960 and 640 × 960 in headless Chrome 159 and offscreen Qt WebEngine
 6.12.0. Qt reported graphics initialization warnings. This review used
 local project data only.
+
+### Design model
+
+**UP-06 · Trace responsibilities through a design realization.** For each
+row in the [design model](../design.md), locate its roles in the
+[analysis model](../analysis.md). Check who accepts a request, which
+state changes before the reply and what stays usable after a refusal.
+Read the sequences beside the implementation. An accurate diagram can
+describe a defect. The preview checks the diagram, while the following
+procedures check the application.
+
+#### Implementation review at 5fd3dfe
+
+These targeted checks used temporary fixtures on Linux. They are
+reproduction procedures for the [review findings](../design.md#implementation-review).
+The runtime code was unchanged.
+
+**DESK-06 · Incomplete library payload — failed.** Use the isolated
+[desktop lifecycle setup](../../../desktop_tests/test_browser_lifecycle.py)
+with a private MariaDB socket, a SELECT-only fixture login, offline wheels
+and temporary command and installation directories. Verify the installed
+renderer exists. In the disposable source only, omit `bmuml/bmuml.js`
+and change the desktop version constant. Preview the upgrade, run it,
+inspect the marker and file, and run the installed command with `--check`.
+The candidate should be rejected and the old marker preserved.
+
+The 1.3.0 baseline had a renderer. Both upgrade steps accepted the
+incomplete candidate. The marker advanced to the synthetic version
+9.9.9, the renderer was absent and the installed check still exited 0.
+In a separate in-memory check with a substitute model reader, an empty
+renderer, missing engine and missing library stylesheet each returned 0.
+Missing desktop page files produced exit 1. The separate native library
+installer was outside this failure path.
+
+**WEB-05 · Rejected destination — failed.** In a temporary
+[gallery preview](../../../tests/preview_gallery.py) set the first two
+participants of the simple collaboration to the same fixed position
+before gallery indexing. Start on *Inspect result*, choose Collaboration
+and retry. Expect a diagnostic with the previous view, selection,
+controls and navigation intact. Repeat without the conflict.
+
+Chrome and Qt lost the gallery diagram on the conflicting switch. Qt
+reported `CONFLICT` then `DESTROYED` on retry. The unmodified switch
+kept one diagram mounted. As a control, the same conflicting description
+returned nine references, then failed `update` on a separate handle.
+M4 remained selected and its record still resolved to M4. The distinction
+locates the failure in the gallery's handoff between views.
+
+**Pending keyboard choice · AC-06 follow-up, decision open.** In the
+simple collaboration at 900 pixels wide, select M2. Move the active option
+to M3 with Arrow Down. Resize to 600 pixels and wait for the old option
+nodes to be replaced. Compare the active option, selection and events
+before and after Enter. Chrome and Qt WebEngine returned the active
+option to M2. Enter emitted no new selection. An earlier Chrome probe
+using only a timer reported M3, but did not establish that redraw had
+finished. Check the option replacement directly.
+The [proposed rule](../design.md#focus-after-resize) needs an architect's
+decision before it becomes an acceptance requirement.
+
+**Baseline checks.** Headless Chrome 159 and offscreen Qt WebEngine
+6.12.0 rendered all 27 project diagrams with keyboard checks at 1440 × 960
+and 640 × 960. AC-01 through AC-19 passed in both engines. The normal
+Chrome gallery checks passed across 11 examples. Python 3.13.5 passed
+nine library tests and 20 desktop tests with offline wheels and a private
+MariaDB socket. Qt reported graphics initialization warnings. The suites
+do not exercise the three targeted conditions above. No production
+installation, published site or live project was tested.
 
 ### Model review on the 1.3.0 codebase
 
