@@ -26,4 +26,7 @@ files under `ASSET_DIR` using your application's static file handler.
 The distribution includes Cytoscape.js and its license. Rendering needs
 no CDN, Python service or additional Python dependencies.
 
-See the [browser API and examples](https://bmuml.osoyalce.com/pages/guide.html).
+Run `python -m bmuml.pages --help` to build a standalone model browser or
+GitHub Pages assets from reviewed `json bmuml` diagrams in `docs/up`.
+See the [build instructions](https://bmuml.osoyalce.com/pages/guide.html#project-model-browser)
+and [browser API](https://bmuml.osoyalce.com/pages/guide.html).

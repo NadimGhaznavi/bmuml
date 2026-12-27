@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Summary
+
+Readers can explore BMUml’s own UP diagrams on GitHub Pages or open the
+same interactive model offline. Other projects can build either view
+from their reviewed Markdown files with the Python package.
+
+### Added
+
+- Added a project model browser with scenario search, keyboard navigation,
+  links between occurrences of each model record and source line ranges
+  for the displayed revision. The example gallery remains separate.
+- Added `python -m bmuml.pages` to package selected diagrams, local assets
+  and licenses. The Pages workflow builds the six reviewed documents
+  and checks that raw documentation and desktop settings stay out.
+
 ## [1.5.0] - 2026-12-26 @ 18:13
 
 ### Summary

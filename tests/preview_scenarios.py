@@ -1,9 +1,9 @@
 """Run as python3 -m tests.preview_scenarios from the project root."""
 from pathlib import Path
 import json
-import re
 
 import bmuml
+from bmuml.pages import diagrams
 
 
 def views():
@@ -11,13 +11,10 @@ def views():
     model = root / 'docs/up'
     shared = [model / name for name in ('architecture.md', 'analysis.md', 'design.md')]
     for path in [*shared, *sorted(model.glob('UC-*.md'))]:
-        blocks = re.findall(r'^```json bmuml\n(.*?)^```$', path.read_text(), re.M | re.S)
+        blocks = list(diagrams(path))
         if not blocks:
             raise ValueError(f'No BMUml views in {path}')
-        for block in blocks:
-            view = json.loads(block)
-            if not view['title'].strip():
-                raise ValueError(f'Missing view title in {path}')
+        for _, _, view in blocks:
             yield view
     for name in ('holding-analysis.json', 'holding-design.json'):
         yield json.loads((model / 'examples' / name).read_text())

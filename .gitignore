@@ -223,6 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # GitHub Pages
+/pages/model/
 /_site/
 /.jekyll-cache/
 /.jekyll-metadata

@@ -43,7 +43,7 @@ def check(tag: str, dist: Path) -> None:
         raise ValueError("Browser version differs from the release")
     license_path = installed.locate_file(f"{base}.dist-info/licenses/LICENSE")
     files = {"LICENSE": license_path}
-    for path in [*paths, "vendor/cytoscape-LICENSE"]:
+    for path in [*paths, "vendor/cytoscape-LICENSE", "pages.py", "browser.js", "browser.css"]:
         files[f"bmuml/{path}"] = bmuml.ASSET_DIR / path
     with tarfile.open(archive) as source:
         for name, location in files.items():
