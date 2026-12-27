@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-27 @ 03:44
+
 ### Summary
 
 Readers can explore BMUml’s own UP diagrams on GitHub Pages or open the
