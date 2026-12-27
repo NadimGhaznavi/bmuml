@@ -34,6 +34,11 @@ exclude:
   - .agents
   - .github
   - bmuml
+  - bmuml_desktop
+  - build
+  - desktop_tests
+  - conf
+  - requirements-desktop.txt
   - demo
   - docs
   - credentials.json

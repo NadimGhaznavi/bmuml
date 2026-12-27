@@ -23,7 +23,7 @@ illustrative model. It makes no connection to a BMForge installation.
 
 ## Install for a Python application
 
-For a BMForge Python application, add `bmuml==1.2.0` to `requirements.txt`
+For a BMForge Python application, pin the approved BMUml release in `requirements.txt`
 and include `bmuml` in the installer’s `RUNTIME_IMPORTS`. Install the
 requirements in the application’s virtual environment.
 
@@ -48,6 +48,69 @@ HTTP application, serve the stylesheet, scripts and vendor license from
 `ASSET_DIR` through the host's static file handler. Rendering stays in the
 browser. The [publication and installation guide](https://github.com/NadimGhaznavi/bmuml/blob/main/docs/up/components/installation.md)
 describes the separate pip and native installation lifecycles.
+
+## Project model browser
+
+Open the [BMUml project model]({{ '/pages/model.html' | relative_url }}).
+Select **Explore a use-case realization**, then **Open scenario**.
+Choose **Selection** and follow one of its occurrences under **Also appears in**.
+Back returns to that selection. Search by scenario, diagram title, type or
+`modelId`. On a phone, open **Browse diagrams** to search. Tab to the
+diagram and use the arrow keys, Enter and Escape to explore it.
+
+### Open a local model
+
+Use a checkout or installed wheel that includes `bmuml.pages` (see
+`python -m bmuml.pages --help`). Run from the root of the project that
+owns the Markdown. This command builds BMUml’s model in a new directory.
+
+```sh
+python -m bmuml.pages --project BMUml --revision "$(git rev-parse HEAD)" \
+  --output build/model --logo pages/images/bmuml-logo.png \
+  docs/up/architecture.md docs/up/UC-001.md docs/up/UC-002.md \
+  docs/up/UC-003.md docs/up/analysis.md docs/up/design.md
+```
+
+Open `build/model/index.html` directly. Keep the directory together when
+moving it. The diagrams, scripts, styles and licenses work offline.
+Local source links open the original Markdown file relative to that directory.
+The displayed line range locates the fence. Moving the directory away from
+the checkout can break those links.
+
+For another project, change the name, revision and paths. Omit `--logo`
+or provide your own PNG. Use a new or empty output directory for each build.
+Use a descriptive revision such as `working-copy` for uncommitted edits.
+Supply explicit paths under `docs/up` in reading order. Each file must
+contain at least one top-level `json bmuml` fence with a titled diagram.
+Use the same `modelId` in every view of a record. If a use case has the
+key `UC-001`, the browser can open the first diagram in `UC-001.md`.
+
+### Embed on GitHub Pages
+
+Build from the checked-out commit before running Jekyll. For example,
+the BMUml workflow uses these GitHub Actions variables.
+
+```sh
+python -m bmuml.pages --site --project BMUml \
+  --repository "$GITHUB_REPOSITORY" --revision "$GITHUB_SHA" --output pages/model \
+  docs/up/architecture.md docs/up/UC-001.md docs/up/UC-002.md \
+  docs/up/UC-003.md docs/up/analysis.md docs/up/design.md
+```
+
+The site supplies its page and branding. Place one
+`<div data-bmuml-browser></div>` in the page. Load `bmuml.css` and
+`browser.css`, then defer `cytoscape-3.34.3.min.js`, `bmuml.js`,
+`model.js` and `browser.js` in that order from the output directory.
+See the [page template](https://github.com/NadimGhaznavi/bmuml/blob/main/pages/model.md)
+for paths using Jekyll’s `relative_url`. Keep the entire output directory.
+Source links use the specified public GitHub owner/repository and full commit ID.
+
+Review every diagram in each listed file before publishing. All diagram
+fields, including notes, labels and identifiers, and the document paths
+are public. Exclude the original documentation, local builds and project
+settings from the site. The builder skips prose and other code fences.
+The browser validates references when it opens the model, so check the
+result in a browser before publishing.
 
 ## Use in a browser
 
@@ -265,7 +328,7 @@ see the whole diagram or select a step to bring it into view.
 ## Verification and installation
 
 Open `tests/browser.html` from your checkout to run AC-01 through
-AC-24. Run `python3 -B -m unittest discover -s tests -v` from the checkout
+AC-25. Run `python3 -B -m unittest discover -s tests -v` from the checkout
 for the disposable [installation tests](https://github.com/NadimGhaznavi/bmuml/blob/main/tests/test_installation.py).
 The optional native [installation procedure](https://github.com/NadimGhaznavi/bmuml/blob/main/docs/up/components/installation.md)
 copies the library and license files with version and ownership records.

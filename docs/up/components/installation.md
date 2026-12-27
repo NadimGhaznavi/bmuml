@@ -18,10 +18,16 @@ lists the Python modules and browser resources explicitly. The
 stylesheet, scripts in load order and library version. See the
 [consumer example](../../../pages/guide.md#install-for-a-python-application).
 
-BMForge Python applications pin `bmuml==1.2.0` in their requirements and
+BMForge Python applications pin their approved release in requirements and
 check `import bmuml` in their own deployed environment. BMUml supplies
 that package. Its native payload has no Python runtime requirements,
 so installation creates no virtual environment or dependency on itself.
+
+The wheel also contains the [project model builder](../../../bmuml/pages.py)
+and its two browser assets. Run the [build command](../../../pages/guide.md#project-model-browser)
+from the project that owns the Markdown. The generated directory can
+travel separately from the Python environment. Neither the native
+renderer payload nor the desktop application needs the build command.
 
 For independent pip consumers use `python -m pip install bmuml`, `python -m pip install --upgrade bmuml`
 and `python -m pip uninstall bmuml` in the consuming environment.

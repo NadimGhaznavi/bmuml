@@ -1,6 +1,8 @@
 main:
   - title: "Diagrams"
     url: "/"
+  - title: "Project model"
+    url: "/pages/model.html"
   - title: "Library guide"
     url: "/pages/guide.html"
   - title: "GitHub"
