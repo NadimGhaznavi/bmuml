@@ -2,6 +2,26 @@
 
 [Scenarios](../README.md) · [Checkpoint 0.2.0](../../../.agents/skills/bmforge-checkpoint/references/specification.md) · [Release script](../../../scripts/new-release.sh)
 
+## 1.6.0
+
+Review the [project model browser](github-pages.md) since `v1.5.0`.
+For UC-002, the browser indexes the reviewed Markdown at build and
+uses the library's reference and selection contract at runtime.
+[WEB-06 and WEB-07](testing.md#github-pages) cover the publication
+boundary and navigation. The installed wheel must build both modes.
+BMForge also exercised its own 11 views with a development wheel.
+
+Keep Q1 through Q5 and WEB-01 through WEB-05. The separate demo and
+gallery test illustrative records, the scenario preview also covers two
+JSON examples, and the new browser tests the real document order and
+source locations. UC-001 rendering and UC-003 desktop access are unchanged.
+Retain the installed renderer, lifecycle, Qt and isolated database checks
+for those callers. No test dependencies or cases were retired.
+
+Record the clean candidate and results locally. Verify the published
+wheel, Pages build, deployed revision, Git refs and DevLog separately.
+Other projects own their adoption and deployment decisions.
+
 ## 1.5.0 Oak
 
 Review the [interactive presentation](visualization.md#interactive-presentation)

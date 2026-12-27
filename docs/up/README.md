@@ -33,7 +33,9 @@ arrow. The [review packet](review/BMUml-UC-001-review.pdf) and
 [notation specimen](review/BMUml-notation.pdf) capture the initial proposal.
 
 Run the [demo](../../demo/index.html) and [browser checks](../../tests/browser.html)
-locally. The example model is illustrative. BMForge owns the actual model.
+locally. The demo uses illustrative records. To browse BMUml's own
+scenarios, [build the project model](../../pages/guide.md#project-model-browser)
+from this directory's reviewed Markdown or open **Project model** on the site.
 
 The [offline scenario preview](components/testing.md#scenario-diagrams)
 renders the architecture, analysis and design models and all three scenarios
@@ -49,5 +51,5 @@ It checks keyboard selection across all eight diagram types.
 - [Release checkpoint](components/checkpoint.md) defines the evidence required for publication.
 - [Installation](components/installation.md) and [credentials](components/credentials.md) cover PyPI publication, pip consumers and native offline delivery.
 - [Database access](components/db-server.md) explains how the desktop reads one project without owning its data.
-- [GitHub Pages](components/github-pages.md) connects the interactive gallery, library guide and publishing workflow.
+- [GitHub Pages](components/github-pages.md) connects the project model, example gallery, guide and publishing workflow.
 - [Project](components/project.md), [constants](components/constants.md), [localization](components/localization.md) and [documentation](components/up-docs.md) describe shared conventions.

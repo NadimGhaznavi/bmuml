@@ -189,8 +189,17 @@ and checks the gallery independently of the published theme.
 | WEB-03 | Check the YAML, main-only guards, deployment order, domain, shared theme, author, MyCount, English keys and logo. Run the staging step in a temporary directory. Compare the browser assets and licenses and test the workflow check against a missing or altered file. |
 | WEB-04 | Open the guide from the homepage and follow the return link. Block Cytoscape.js or turn off JavaScript. The gallery must explain the missing prerequisite and the guide must remain accessible. |
 | WEB-05 | Force overlapping positions twice and follow a record after the failed switch. See [refactor verification](#refactor-verification). |
+| WEB-06 | Run `python3 -B -m unittest discover -s tests -v`. The [builder checks](../../../tests/test_pages.py) compare source ranges, local assets, GitHub links and rejected inputs. Build both modes from an installed wheel and verify that the project name, revision and paths match the selected checkout. |
+| WEB-07 | Open the [local model](../../../pages/guide.md#open-a-local-model) and an offline preview of the [site page](../../../pages/model.md) with its relative asset paths. Run [the browser assertions](../../../tests/model.js) in each browser console from the first view. Expect a pass for all views, keyboard selection, search, record navigation, history, source links, failure recovery and offline loading. Repeat at phone width. |
 
 ### Local evaluation
+
+Chrome 159 opened all 34 Markdown diagrams across six documents with
+networking disabled. WEB-07 passed at 360 and 1250 CSS pixels for local
+files and at 390, 960 and 1440 for a preview using the shared theme's
+layout and styles. The preview substituted relative URLs and omitted
+analytics. The two standalone association class JSON examples remain
+part of the separate [scenario checks](#scenario-diagrams).
 
 On Linux with Chrome 159, the working tree based on `4e80e7a` passed the
 gallery checks at 320, 390, 768 and 1440 CSS pixels. A pointer offset after

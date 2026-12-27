@@ -12,6 +12,8 @@ permalink: /
 Explore the same test result from the architect’s first request to
 the server that stores it.
 
+[Explore the BMUml project model]({{ '/pages/model.html' | relative_url }}){: .btn}
+
 Under the diagram, choose **Sequence · Request** to follow the
 highlighted goal into the exchange of messages.
 

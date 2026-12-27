@@ -29,16 +29,27 @@ jobs:
           cp bmuml/bmuml.css bmuml/bmuml.js demo/scenarios.js pages/dist/
           cp bmuml/vendor/cytoscape-3.34.3.min.js bmuml/vendor/cytoscape-LICENSE pages/dist/
           cp LICENSE pages/dist/bmuml-LICENSE.txt
+      - name: Build the reviewed UP diagrams
+        run: |
+          python3 -B -m bmuml.pages --site --project BMUml \
+            --repository "$GITHUB_REPOSITORY" --revision "$GITHUB_SHA" --output pages/model \
+            docs/up/architecture.md docs/up/UC-001.md docs/up/UC-002.md docs/up/UC-003.md \
+            docs/up/analysis.md docs/up/design.md
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:
           source: ./
           destination: ./_site
-      - name: Verify the gallery before upload
+      - name: Verify the gallery and project model before upload
         run: |
           test -s _site/index.html
           test -s _site/pages/guide.html
-          for file in pages/images/bmuml-logo.png pages/gallery.css pages/gallery.js pages/dist/*; do
+          test -s _site/pages/model.html
+          test -s _site/pages/model/model.js
+          test ! -e _site/docs
+          test ! -e _site/conf
+          test ! -e _site/desktop_tests
+          for file in pages/model/* pages/images/bmuml-logo.png pages/gallery.css pages/gallery.js pages/dist/*; do
             cmp "$file" "_site/$file"
           done
       - name: Upload artifact
